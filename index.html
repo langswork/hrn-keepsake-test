@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hirono">
+<meta name="theme-color" content="#ffffff">
+<title>Hirono Keepsake · 交互演示</title>
+
+<style>
+@font-face{font-family:'Ugly Dave';src:url('fonts/UglyDave.woff') format('woff');font-display:swap}
+@font-face{font-family:'FZMiaoWu';src:url('fonts/FZMiaoWu.woff') format('woff');font-display:swap}
+*{font-synthesis:none}
+:root{
+  --st:50px; --ink:#000; --paper:#fff; --pencil:#8a8a86; --faint:#d6d6d2;
+  --hand:'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive;
+  --kai:'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#ecebe6;font-family:var(--hand);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:48px;min-height:100vh;padding:24px}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+
+/* ---------- phone shell ---------- */
+.phone{width:390px;height:844px;border-radius:58px;background:#111;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35),inset 0 0 0 2px #333;flex:none;position:relative}
+.screen{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:var(--paper)}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:50}
+.status{position:absolute;top:0;left:0;right:0;height:50px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-size:19px;pointer-events:none}
+.status .bat{position:relative;width:36px;height:20px;display:flex;align-items:center;justify-content:center;font-size:14px}
+#views{position:absolute;inset:0}
+.view{position:absolute;inset:0;background:var(--paper);transition:transform .34s cubic-bezier(.3,.7,.2,1);will-change:transform}
+.view.enter,.view.leave{transform:translateX(100%)}
+.view.behind{transform:translateX(-22%)}
+.scroll{position:absolute;top:calc(var(--st) + 48px);left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 26px 40px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.full{top:var(--st)}
+.scroll.has-foot{bottom:104px}
+.bar{position:absolute;top:var(--st);left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:5;background:var(--paper)}
+.bar .t{position:absolute;left:50%;transform:translateX(-50%);font-size:21px;white-space:nowrap}
+.ib{width:40px;height:40px;display:grid;place-items:center;position:relative}
+.ib svg{width:26px;height:26px}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:14px 26px 30px;background:linear-gradient(transparent,var(--paper) 22%)}
+
+/* ---------- sketch primitives ---------- */
+[data-sk]{position:relative}
+svg.skl{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+svg.skl path{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ico{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;font-size:22px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn>svg.ico{width:22px;height:22px;flex:none}
+.btn[disabled]{color:var(--pencil);pointer-events:none}
+.btn[disabled] svg.skl path{stroke:var(--faint)}
+.btn.sm{height:44px;width:auto;padding:0 22px;font-size:19px}
+.chip{height:38px;padding:0 16px;font-size:17px;display:inline-flex;align-items:center;gap:6px;color:var(--pencil)}
+.chip.on{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:15px;color:var(--pencil);line-height:1.6}
+.h{font-size:26px;margin:28px 0 12px;font-weight:400}
+.lbl{font-size:17px;color:var(--pencil);margin:22px 0 8px}
+.dot{display:inline-block;vertical-align:middle}
+.field{width:100%;height:50px;border:0;background:transparent;padding:0 16px;font-size:19px;outline:none}
+textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
+.field::placeholder{color:#b5b5b0}
+.row{display:flex;align-items:center;justify-content:space-between}
+.mono-num{font-family:var(--hand)}
+
+/* ---------- TV device ---------- */
+.tv{position:relative;margin:0 auto}
+.tv>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tv-scr{position:absolute;left:16.875%;top:12.353%}
+.scr{position:relative;overflow:hidden;border-radius:6px;background:#f5f3ec}
+.scr .px{position:absolute;left:0;top:0;width:400px;height:400px;transform-origin:0 0;overflow:hidden}
+.scr .px img.fill{width:400px;height:400px;object-fit:cover;display:block}
+.scr.inkfx::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(0,0,0,.07) .6px,transparent .7px);background-size:3px 3px;mix-blend-mode:multiply}
+
+/* ---------- home ---------- */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px;margin-top:8px}
+.feat button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:19px}
+.feat svg{width:54px;height:54px}
+.feat button:active svg{transform:rotate(-4deg) scale(.95)}
+.hist{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -26px;padding:4px 26px 6px}
+.hist::-webkit-scrollbar{display:none}
+.hist button{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:14px;color:var(--pencil)}
+
+/* ---------- album ---------- */
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{aspect-ratio:1/1;position:relative;display:grid;place-items:center;font-size:13px;color:var(--pencil)}
+.slot img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+.slot .n{position:absolute;left:4px;top:1px;font-size:13px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.slot svg.skl{z-index:2}
+.slot.empty svg.ico{width:22px;height:22px;stroke:var(--pencil)}
+.slot.cam svg.ico{width:40px;height:40px;stroke:#000;stroke-width:2}
+.slot.full{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .15s}
+.slot.full.lift{transform:scale(1.12) rotate(-4deg);z-index:5;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.slot .del{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #000;display:grid;place-items:center;z-index:3;cursor:pointer}
+.slot .del svg{width:14px;height:14px;stroke-width:2.4}
+.slot .del::after{content:'';position:absolute;inset:-8px}
+
+/* ---------- crop / stickers / camera ---------- */
+.tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.tools .chip{color:#000}
+.tools .chip svg{width:20px;height:20px}
+.chip.act{color:#000}
+.stk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stk button{aspect-ratio:1/1;display:grid;place-items:center;padding:6px;transition:transform .12s}
+.stk button:active{transform:scale(.9) rotate(-6deg)}
+.stk img{width:100%;height:100%}
+#stkBar{display:flex;align-items:center;gap:2px;min-height:38px;margin-top:6px}
+#stkBar .chip{color:#000;padding:0 8px;white-space:nowrap}
+#stkBar>*{flex:1;margin-top:0!important}
+.shut{width:84px;height:84px;position:relative;display:grid;place-items:center}
+.shut:active{transform:scale(.94)}
+
+/* ---------- calendar ---------- */
+.stick{position:sticky;top:0;background:var(--paper);z-index:3;padding:4px 0 10px}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.styles button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:17px;padding:8px 6px 6px}
+
+/* ---------- sheet & toast ---------- */
+#sheet{position:absolute;inset:0;z-index:60;pointer-events:none}
+#sheet .bd{position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .25s}
+#sheet .pn{position:absolute;left:10px;right:10px;bottom:10px;background:var(--paper);padding:26px 24px 26px;transform:translateY(110%);transition:transform .34s cubic-bezier(.3,.7,.2,1);border-radius:30px}
+#sheet.open{pointer-events:auto}
+#sheet.open .bd{background:rgba(255,255,255,.72)}
+#sheet.open .pn{transform:none}
+#toast{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-16px);opacity:0;z-index:70;background:var(--paper);padding:12px 22px;font-size:18px;white-space:nowrap;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- motion ---------- */
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.radar{position:relative;width:220px;height:220px;margin:30px auto 10px}
+.radar .r{position:absolute;inset:0;animation:pulse 2.2s infinite ease-out}
+.radar .r:nth-child(2){animation-delay:.73s}.radar .r:nth-child(3){animation-delay:1.46s}
+@keyframes blink{50%{opacity:.15}}
+.blink{animation:blink 1s infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+.drawn path{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .7s .1s ease-out forwards}
+.prog{height:16px;position:relative;margin:18px 0 8px}
+.prog i{position:absolute;left:3px;top:3px;bottom:3px;background:repeating-linear-gradient(-60deg,#000 0 2px,transparent 2px 6px);width:0;transition:width .2s;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- flow panel (outside phone) ---------- */
+.panel{width:300px;font-size:17px;line-height:1.5}
+.panel h1{font-size:34px;font-weight:400;margin:0 0 4px}
+.panel p{color:#555;margin:0 0 18px;font-size:15px}
+.panel .grp{font-size:15px;color:#777;margin:16px 0 6px}
+.panel .jump{display:flex;flex-wrap:wrap;gap:6px}
+.panel .jump button{font-size:16px;padding:4px 12px;border:1.5px solid #000;border-radius:18px 14px 20px 12px/14px 20px 12px 18px;background:#fff}
+.panel .jump button:hover,.panel .jump button.on{background:#000;color:#fff}
+@media (max-width:820px){.panel{display:none}body{padding:0}}
+/* real phone: full-screen app, scaled from a 390pt-wide layout */
+@media (max-width:600px){
+  :root{--st:max(env(safe-area-inset-top),14px)}
+  html,body{background:#fff;overflow:hidden;overscroll-behavior:none}
+  body{display:block;position:fixed;inset:0;min-height:0}
+  .phone{position:absolute;left:0;top:0;border-radius:0;padding:0;box-shadow:none;background:#fff;transform-origin:0 0}
+  .screen{border-radius:0}
+  .island,.status{display:none}
+  .foot{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .scroll.has-foot{bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen" id="screen">
+    <div class="island"></div>
+    <div class="status"><span class="mono-num" id="clock">9:41</span><span class="bat" data-sk="rect" data-seed="9">82</span></div>
+    <div id="views"></div>
+    <div id="sheet"><div class="bd" data-act="closeSheet"></div><div class="pn" data-sk="rect" data-seed="77"></div></div>
+    <div id="toast" data-sk="pill" data-seed="5"></div>
+  </div>
+</div>
+
+<aside class="panel">
+  <h1>hirono keepsake.</h1>
+  <p>交互演示原型，点手机里的界面就能走完整流程。右边按钮可以直接跳到任意页面。</p>
+  <div class="grp">语言 Language</div>
+  <div class="jump"><button data-lang="zh" class="on">中文</button><button data-lang="en">English</button></div>
+  <div class="grp">开机</div>
+  <div class="jump">
+    <button data-jump="welcome">欢迎页</button>
+    <button data-jump="pair">配对设备</button>
+  </div>
+  <div class="grp">主流程</div>
+  <div class="jump">
+    <button data-jump="home">首页</button>
+    <button data-jump="album">相册 12 张</button>
+    <button data-jump="camera">相册里的相机</button>
+    <button data-jump="crop">调整画面 + 贴纸</button>
+    <button data-jump="calendar">日历 8 款</button>
+    <button data-jump="location">位置</button>
+    <button data-jump="sync">同步弹层</button>
+  </div>
+  <div class="grp">账户与设备</div>
+  <div class="jump">
+    <button data-jump="me">我的</button>
+    <button data-jump="devices">设备管理</button>
+    <button data-jump="device">设备详情</button>
+    <button data-jump="offline">离线设备同步</button>
+  </div>
+  <div class="grp">演示</div>
+  <div class="jump"><button data-jump="reset">清空数据重新开始</button></div>
+</aside>
+
+<input type="file" id="file" accept="image/*" multiple hidden>
+
+<script>
+/* =========================================================
+   Hirono Keepsake — interactive prototype
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let LANG = 'zh';
+const T = (zh, en) => LANG === 'en' ? en : zh;
+const NOW = new Date();
+const WD = ['日','一','二','三','四','五','六'];
+const WDEN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MEN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MSH = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const CNd = '〇一二三四五六七八九';
+const cnNum = n => n < 10 ? CNd[n] : n === 10 ? '十' : n < 20 ? '十' + (n % 10 ? CNd[n % 10] : '') : CNd[Math.floor(n / 10)] + '十' + (n % 10 ? CNd[n % 10] : '');
+const ganzhi = y => '甲乙丙丁戊己庚辛壬癸'[(y - 4) % 10] + '子丑寅卯辰巳午未申酉戌亥'[(y - 4) % 12];
+const pad = n => String(n).padStart(2, '0');
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+
+/* e-ink palette (6-colour) */
+const C = { K:'#1d1d1b', W:'#f5f3ec', R:'#c23a2e', Y:'#e7c232', B:'#2d5c9e', G:'#3b7e4c' };
+const F = {
+  hand:"'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive",
+  kai:"'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive",
+  serif:"'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive",
+  type:"'Ugly Dave','FZMiaoWu','HanziPen SC','Hannotate SC','Kaiti SC','STKaiti','KaiTi',cursive"
+};
+
+/* ---------------- state ---------------- */
+const fresh = () => ({
+  user:{ name:'pdc' },
+  devices:[],
+  active:0,
+  album:[],            // {src, ink, orig, edit}
+  albumIdx:0,
+  shuffle:false,
+  inkView:true,
+  cal:{ style:0, weekStart:1, line:'' },
+  loc:{ t:'' },
+  history:[]
+});
+let S = fresh();
+const dev = () => S.devices[S.active];
+
+/* ---------------- seeded rough geometry ---------------- */
+function rng(seed){ let s = (seed * 9301 + 49297) % 233280 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function smooth(pts, closed){
+  // catmull-rom -> bezier
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  const n = pts.length;
+  for (let i = 0; i < n - 1; i++){
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function roughRect(x, y, w, h, r, seed, j = 1.4){
+  const R = rng(seed), J = () => (R() - .5) * 2 * j;
+  r = Math.min(r, w / 2, h / 2);
+  const pts = [];
+  const side = (ax, ay, bx, by) => {
+    const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.round(len / 46));
+    for (let i = 0; i < steps; i++){ const t = i / steps; pts.push([ax + (bx - ax) * t + J(), ay + (by - ay) * t + J()]); }
+  };
+  const arc = (cx, cy, a0) => { for (let k = 0; k <= 2; k++){ const a = a0 + k * Math.PI / 4; pts.push([cx + Math.cos(a) * r + J() * .5, cy + Math.sin(a) * r + J() * .5]); } };
+  side(x + r, y, x + w - r, y); arc(x + w - r, y + r, -Math.PI / 2);
+  side(x + w, y + r, x + w, y + h - r); arc(x + w - r, y + h - r, 0);
+  side(x + w - r, y + h, x + r, y + h); arc(x + r, y + h - r, Math.PI / 2);
+  side(x, y + h - r, x, y + r); arc(x + r, y + r, Math.PI);
+  // overshoot past the start — the hand doesn't lift exactly where it began
+  pts.push([pts[0][0] + J(), pts[0][1] + J() * 1.5]);
+  pts.push([pts[1][0] * .5 + pts[0][0] * .5 + 6 + J(), pts[0][1] + J() * 2 - 1.5]);
+  return smooth(pts);
+}
+function roughEllipse(cx, cy, rx, ry, seed, j = .05, over = .35){
+  const R = rng(seed), pts = [], n = 16, a0 = R() * Math.PI * 2;
+  for (let i = 0; i <= n + Math.round(n * over); i++){
+    const a = a0 + i / n * Math.PI * 2, k = 1 + (R() - .5) * 2 * j + (i > n ? .05 : 0);
+    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+  }
+  return smooth(pts);
+}
+function scribble(size, color = '#000', seed = 3){
+  // hatched filled dot like grug's
+  const R = rng(seed), r = size / 2 - 1.5, pts = [];
+  for (let i = 0; i < 11; i++){
+    const t = (i / 10) * 2 - 1, y = t * r * .9, half = Math.sqrt(Math.max(0, r * r - y * y));
+    const side = i % 2 ? 1 : -1;
+    pts.push([size / 2 + side * half * (.85 + R() * .15) - .6 + y * .25, size / 2 + y]);
+  }
+  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,r,r,seed,.04,.15)}" fill="none" stroke="${color}" stroke-width="1.5"/><path d="${smooth(pts)}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function ring(size, seed = 4, color = '#000'){
+  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,size/2-2,size/2-2,seed,.05,.2)}" fill="none" stroke="${color}" stroke-width="1.5"/></svg>`;
+}
+
+/* attach hand-drawn outlines to anything with data-sk */
+function sketch(root){
+  $$('[data-sk]', root).forEach((el, i) => {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    el.querySelector(':scope > svg.skl')?.remove();
+    const seed = +el.dataset.seed || (i * 7 + w + h);
+    const kind = el.dataset.sk;
+    let d;
+    if (kind === 'pill' || kind === 'blob') d = roughEllipse(w / 2, h / 2, w / 2 - 2, h / 2 - 2, seed, kind === 'blob' ? .07 : .035, .3);
+    else if (kind === 'circle') d = roughEllipse(w / 2, h / 2, w / 2 - 2, h / 2 - 2, seed, .05, .25);
+    else if (kind === 'under') d = smooth([[2, h - 3], [w * .3, h - 1 - (seed % 3)], [w * .7, h - 4], [w - 2, h - 2]]);
+    else d = roughRect(2, 2, w - 4, h - 4, +el.dataset.r || 8, seed, el.dataset.j ? +el.dataset.j : 1.3);
+    el.insertAdjacentHTML('afterbegin', `<svg class="skl" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}"/></svg>`);
+  });
+}
+
+/* ---------------- icons (hand-drawn) ---------------- */
+const I = {
+  back:'<svg viewBox="0 0 26 26" class="ico"><path d="M16 4.5C12.5 8 10 10.8 8.2 13.1c2.6 2.8 5.3 5.6 8 8.4"/></svg>',
+  close:'<svg viewBox="0 0 26 26" class="ico"><path d="M6 6.5c4.6 4.2 9.2 8.7 13.6 13.3M19.5 6c-4.5 4.6-9 9.1-13.4 13.8"/></svg>',
+  plus:'<svg viewBox="0 0 26 26" class="ico"><path d="M13.2 4.5c-.3 5.8-.2 11.4.1 17M4.6 13.3c5.7-.4 11.4-.3 17 .1"/></svg>',
+  down:'<svg viewBox="0 0 26 26" class="ico" style="width:16px;height:16px"><path d="M5 9.5c2.8 2.6 5.4 5.1 8 7.6 2.6-2.7 5.2-5.2 8-7.8"/></svg>',
+  arrowR:'<svg viewBox="0 0 26 26" class="ico" style="width:18px;height:18px"><path d="M8.5 5.5c3 2.6 5.8 5 8.4 7.4-2.8 2.8-5.5 5.4-8.2 8"/></svg>',
+  shuffle:'<svg viewBox="0 0 26 26" class="ico"><path d="M3.5 8c4.6-.4 7.6 1.4 9.8 5.4 2.2 4 5 5.5 9 5.1M3.6 18.6c4 .3 6.4-.9 8.1-3.4M14.5 10.5c2-2.5 4.4-3 8-2.6M19.4 5l3.2 3-3.3 2.8M19.5 15.8l3 2.7-3.2 3"/></svg>',
+  cam:'<svg viewBox="0 0 26 26" class="ico"><path d="M3.5 9c0-1.4.9-2.2 2.3-2.2h3l1.8-2.5h4.8l1.9 2.5h3c1.5 0 2.4.8 2.3 2.4l-.2 9.6c0 1.3-1 2-2.3 2H5.8c-1.4 0-2.3-.7-2.3-2.1z"/><path d="M13 10.3c-2.2 0-3.6 1.4-3.6 3.5 0 2 1.5 3.4 3.6 3.4s3.6-1.5 3.5-3.6c0-2-1.4-3.3-3.5-3.3z"/></svg>',
+  trash:'<svg viewBox="0 0 26 26" class="ico"><path d="M4.5 7.2c5.6-.4 11.3-.3 17 0M10 7c0-1.6.6-2.5 3-2.5s3 .9 3 2.4M6.4 7.5l1.3 13.2c.1 1 .8 1.6 1.8 1.6h7c1 0 1.6-.6 1.8-1.6l1.2-13.2M11 11.3l.3 6.8M15.2 11.2l-.3 6.9"/></svg>',
+  bt:'<svg viewBox="0 0 26 26" class="ico"><path d="M7.5 8.4c4 3.2 7.6 6.2 11 9.3L13 22.2l.2-18.5 5.4 4.5c-3.4 3-7 6-11 9.3"/></svg>',
+  pen:'<svg viewBox="0 0 26 26" class="ico"><path d="M5 21.2l1-4.6L17.3 5.2c1-1 2.4-1 3.3 0 .9.9.9 2.2 0 3.2L9.4 19.8z"/><path d="M15.4 7.3l3.4 3.3"/></svg>',
+  eraser:'<svg viewBox="0 0 26 26" class="ico"><path d="M9.5 21.3l-4.6-4.7c-.7-.8-.7-1.9.1-2.7l8.7-8.6c.8-.8 2-.8 2.8 0l4.4 4.4c.8.8.8 2 0 2.8L13 20.8M9.5 21.3h12M9 10.3l7 6.9"/></svg>',
+  undo:'<svg viewBox="0 0 26 26" class="ico"><path d="M8.6 6.5L4.5 10.5l4.3 3.8M4.8 10.4c6-.4 10.3-.2 12.7 1.3 3.5 2.2 3.3 7.5-.5 8.8-1.4.5-3.3.5-5.5.4"/></svg>',
+  rot:'<svg viewBox="0 0 26 26" class="ico"><path d="M20.5 13.6c-.2 4.4-3.4 7.6-7.7 7.6-4.4 0-7.7-3.4-7.6-7.9.1-4.3 3.4-7.5 7.7-7.5 2.4 0 4.3.9 5.9 2.6"/><path d="M19.4 4.2l-.4 5-4.8-.6"/></svg>',
+  flip:'<svg viewBox="0 0 26 26" class="ico"><path d="M13 3.5v19" stroke-dasharray="2.5 3"/><path d="M10 7.5L3.6 18.6h6.5zM16 7.5l6.4 11.1H16z"/></svg>',
+  camflip:'<svg viewBox="0 0 26 26" class="ico"><path d="M5 11.5c.8-4 4-6.6 8.1-6.6 2.9 0 5.2 1.3 6.7 3.5M21 14.5c-.8 4-4 6.6-8.1 6.6-2.9 0-5.2-1.3-6.7-3.5"/><path d="M20.5 4.6l-.5 4.2-4.1-.6M5.5 21.4l.5-4.2 4.1.6"/></svg>',
+  user:'<svg viewBox="0 0 26 26" class="ico"><path d="M13 4.3c-2.6 0-4.3 1.8-4.3 4.4 0 2.5 1.8 4.4 4.3 4.4s4.3-1.9 4.3-4.5c0-2.5-1.7-4.3-4.3-4.3z"/><path d="M4.6 22c.6-4.6 4-7.3 8.5-7.2 4.4 0 7.7 2.7 8.3 7.1"/></svg>'
+};
+const FI = {   /* feature icons, 54x54 */
+  loc:`<svg viewBox="0 0 54 54" class="ico"><path d="M27.3 45.5c-1.6-4.6-12.4-13.4-12.6-22.6-.2-7.4 5.2-12.6 12.3-12.6 7.2-.1 12.4 5.1 12.4 12.3.1 9.4-10.6 17.9-12.1 22.9z"/><path d="M27.1 17.6c-3 0-5 2.1-4.9 4.9.1 2.8 2.1 4.6 4.9 4.6 2.9-.1 4.8-2 4.8-4.8-.1-2.9-2-4.8-4.8-4.7z"/><path d="M16.6 45.8c6.8.9 14 .9 21 .1" stroke-dasharray="3 4"/></svg>`,
+  album:`<svg viewBox="0 0 54 54" class="ico"><path d="M12.5 15.2c10-.6 20.2-.5 30 .2.7 7.7.6 15.3-.2 23-10 .6-20 .7-29.8.1-.6-7.8-.6-15.5 0-23.3z"/><path d="M8.3 20.5l-.2 21.5c10.5.5 20.6.4 30.2-.3"/><path d="M16 34.5c3.5-4 6-6 8.2-6 2.4.1 4.4 3.6 6.6 4.2 1.6.4 3-1.3 4.6-2.6 1.4-1.1 3 .1 5 2.6"/><path d="M33.8 20.3c-1.5 0-2.4 1-2.4 2.3s1 2.2 2.4 2.2 2.3-.9 2.3-2.3c0-1.3-1-2.2-2.3-2.2z"/></svg>`,
+  cal:`<svg viewBox="0 0 54 54" class="ico"><path d="M10.4 14.5c11.2-.7 22.3-.6 33.3.2.6 9.3.5 18.4-.1 27.4-11 .7-22.2.6-33.1-.1-.6-9.2-.6-18.4-.1-27.5z"/><path d="M10.8 22.2c11-.5 22-.5 32.8 0M18.5 10.3l.2 7.5M35.6 10l-.1 7.7"/><path d="M27.6 26.2c-3.9-.2-6.4 2.4-6.3 5.6.2 3.6 3.6 5.4 7 4.8 3-.6 4.6-3 4-5.8-.6-2.7-3-4.3-6.1-4.1"/><text x="24.4" y="35" font-family="Ugly Dave" font-size="10" fill="#000" stroke="none">16</text></svg>`,
+  camera:`<svg viewBox="0 0 54 54" class="ico"><path d="M8.6 19.2c-.2-2.4 1.2-3.8 3.6-3.9l6.2-.1 3.3-5c3.8-.3 7.6-.3 11.3 0l3.4 5 6.3.1c2.3.1 3.5 1.4 3.4 3.8l-.3 19.6c0 2.2-1.3 3.4-3.6 3.5-10.6.4-21.2.4-31.6 0-2.2-.1-3.4-1.3-3.5-3.5z"/><path d="M27.2 22c-5-.1-8.2 3.1-8.1 7.6.1 4.6 3.5 7.6 8.1 7.5 4.5-.1 7.7-3.2 7.6-7.7-.1-4.4-3.2-7.4-7.6-7.4z"/><path d="M40.6 21.2c.8 0 1.5-.1 2.2 0" stroke-width="3"/></svg>`
+};
+const SUN = `<svg viewBox="0 0 120 80" width="100%" height="100%" class="ico" style="stroke-width:2"><path d="M18 62c26-3.5 58-3.8 86 .6"/><path d="M36 59c1.3-10.5 11.2-18.2 24-18.4 12.4-.2 22.6 7.6 24.6 18.6"/><path d="M58.5 32.5c-.3-5.6-.1-10 .6-14.5M38.8 39.5c-2.6-3.7-5-7.2-8.2-10.3M80 39.8c2.6-3.8 5.4-6.9 8.8-9.6M27.6 52.4c-4.2-1.4-8-2.3-12-2.6M91.5 52c3.8-1.5 7.6-2.3 11.6-2.5"/></svg>`;
+
+/* ---------------- TV device (hand-drawn line art) ---------------- */
+let TVSVG = null;
+function tvSVG(){
+  if (TVSVG) return TVSVG;
+  // body 320x340, square screen 212x212 at (54,42)
+  const p = [];
+  p.push(roughRect(8, 8, 304, 324, 34, 11, 1.2));                 // body
+  p.push(roughRect(38, 28, 244, 240, 24, 12, 1));                 // bezel
+  p.push(smooth([[14, 280], [90, 278.5], [180, 280.5], [306, 279]])); // split line
+  p.push(roughRect(108, 290, 104, 20, 4, 13, .7));                 // label slot
+  p.push(roughEllipse(270, 306, 19, 19, 14, .04, .2));             // knob
+  p.push(roughEllipse(270, 306, 11, 11, 15, .05, .1));
+  let dots = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) dots += `<circle cx="${34 + c * 11}" cy="${292 + r * 9.5}" r="1.9" fill="#000"/>`;
+  const btn = [[118,322,6],[137,322,8],[160,322,9],[183,322,8],[203,322,6]].map(([x,y,r],i)=>`<path d="${roughEllipse(x,y,r,5.2,20+i,.05,.15)}"/>`).join('');
+  TVSVG = `<svg viewBox="0 0 320 340" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="${p[0]}" fill="#fff"/>${p.slice(1).map(d=>`<path d="${d}"/>`).join('')}
+    ${dots}${btn}
+    <text x="160" y="305" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#000" stroke="none">HIRONO</text>
+    <path d="M297 70c4 40 4 110 .5 160" stroke-width="1.2" opacity=".5"/>
+  </svg>`;
+  return TVSVG;
+}
+const TVK = 212 / 320;   // screen width / tv width
+function scr(sp, w){
+  const k = w / 400;
+  return `<div class="scr ${S.inkView ? 'inkfx' : ''}" style="width:${w}px;height:${w}px"><div class="px" style="transform:scale(${k})">${contentHTML(sp)}</div></div>`;
+}
+function tv(sp, W){
+  return `<div class="tv" style="width:${W}px;height:${W * 340 / 320}px">${tvSVG()}<div class="tv-scr">${scr(sp, W * TVK)}</div></div>`;
+}
+
+/* ---------------- screen content renderers (400x400, square e-ink) ---------------- */
+const wdName = i => T('星期' + WD[i], WDEN[i]);
+const wdShort = i => T(WD[i], WDEN[i].slice(0, 2));
+function box(bg, inner, extra = ''){ return `<div style="position:absolute;inset:0;background:${bg};${extra}">${inner}</div>`; }
+function monthCells(d, weekStart){
+  const y = d.getFullYear(), m = d.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const lead = (first - weekStart + 7) % 7, cells = [];
+  for (let i = 0; i < lead; i++) cells.push(0);
+  for (let i = 1; i <= days; i++) cells.push(i);
+  return cells;
+}
+function wdOrder(ws){ return [...Array(7)].map((_, i) => (i + ws) % 7); }
+function weekNo(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+
+const CAL = [
+  { zh:'手账', en:'Journal', render(o){
+      const d = NOW, cells = monthCells(d, o.weekStart);
+      const head = wdOrder(o.weekStart).map(i => `<div style="color:${C.R};font-size:15px">${wdShort(i)}</div>`).join('');
+      const grid = cells.map(n => n === d.getDate()
+        ? `<div style="position:relative;font-weight:700">${n}<svg style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)" width="40" height="30" viewBox="0 0 40 30"><path d="${roughEllipse(20,15,17,12,8,.06,.35)}" fill="none" stroke="${C.R}" stroke-width="2.2"/></svg></div>`
+        : `<div>${n || ''}</div>`).join('');
+      return box(C.W, `
+        <div style="position:absolute;left:30px;top:24px;font-family:${F.hand};color:${C.K}">
+          <div style="font-size:28px">${MEN[d.getMonth()]}</div>
+          <div style="font-size:120px;line-height:.92">${d.getDate()}</div></div>
+        <div style="position:absolute;right:30px;top:40px;text-align:right;font-family:${F.kai};color:${C.K}">
+          <div style="font-family:${F.hand};font-size:28px;color:${C.R}">${d.getFullYear()}</div>
+          <div style="font-size:24px;margin-top:4px">${wdName(d.getDay())}</div>
+          <div style="font-size:17px;margin:10px 0 0 auto;color:${C.B};max-width:180px">${esc(o.line)}</div></div>
+        <div style="position:absolute;left:24px;right:24px;top:190px;display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center;font-family:${F.hand};font-size:19px;line-height:23px;color:${C.K}">${head}${grid}</div>`);
+  }},
+  { zh:'撕页', en:'Tear-off', render(o){
+      const d = NOW;
+      return box(C.W, `
+        <div style="position:absolute;left:0;right:0;top:0;height:74px;background:${C.R};color:${C.W};font-family:${F.kai};font-size:24px;display:flex;align-items:center;justify-content:space-between;padding:10px 32px 0">
+          <span>${T(d.getFullYear() + ' 年', d.getFullYear())}</span><span>${T(cnNum(d.getMonth()+1) + '月', MEN[d.getMonth()])}</span></div>
+        <div style="position:absolute;left:120px;top:-8px;width:16px;height:32px;border:4px solid ${C.K};border-radius:10px;background:${C.W}"></div>
+        <div style="position:absolute;right:120px;top:-8px;width:16px;height:32px;border:4px solid ${C.K};border-radius:10px;background:${C.W}"></div>
+        <div style="position:absolute;left:0;right:0;top:84px;text-align:center;font-family:${F.serif};font-weight:800;font-size:200px;line-height:1;color:${C.K}">${d.getDate()}</div>
+        <div style="position:absolute;left:0;right:0;bottom:44px;text-align:center;font-family:${F.kai};font-size:24px;color:${C.K}">${wdName(d.getDay())}</div>
+        <div style="position:absolute;left:0;right:0;bottom:20px;text-align:center;font-family:${F.kai};font-size:16px;color:${C.R}">${esc(o.line)}</div>
+        <div style="position:absolute;left:14px;right:14px;bottom:84px;border-top:3px dotted ${C.K};opacity:.45"></div>`);
+  }},
+  { zh:'测试卡', en:'Test card', render(o){
+      const d = NOW, bars = [C.W, C.Y, C.G, C.B, C.R, C.K].map(c => `<div style="flex:1;background:${c}"></div>`).join('');
+      return box(C.K, `
+        <div style="display:flex;height:160px">${bars}</div>
+        <div style="height:16px;background:repeating-linear-gradient(90deg,${C.W} 0 20px,${C.K} 20px 40px)"></div>
+        <div style="position:absolute;left:26px;top:198px;font-family:${F.serif};font-weight:800;font-size:104px;line-height:1;color:${C.W};letter-spacing:-2px">${pad(d.getMonth()+1)}.${pad(d.getDate())}</div>
+        <div style="position:absolute;right:28px;top:318px;text-align:right;font-family:${F.serif};font-weight:800;color:${C.Y};font-size:28px">${WDEN[d.getDay()].slice(0,3).toUpperCase()}<span style="font-size:16px;color:${C.W};margin-left:10px">CH ${pad(d.getDate())}</span></div>
+        <div style="position:absolute;left:28px;bottom:26px;max-width:200px;font-family:${F.kai};font-size:17px;color:${C.W}">${esc(o.line) || T('今天的频道，信号良好', 'Today\'s channel, clear signal')}</div>`);
+  }},
+  { zh:'胶片', en:'Film', render(o){
+      const d = NOW, holes = [...Array(9)].map(() => `<div style="width:26px;height:18px;background:${C.W};border-radius:4px"></div>`).join('');
+      return box(C.K, `
+        <div style="position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between">${holes}</div>
+        <div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between">${holes}</div>
+        <div style="position:absolute;left:0;right:0;top:62px;text-align:center;font-family:${F.serif};font-weight:800;font-size:30px;letter-spacing:4px;color:${C.Y}">${MSH[d.getMonth()]} ${d.getFullYear()}</div>
+        <div style="position:absolute;left:0;right:0;top:100px;text-align:center;font-family:${F.serif};font-weight:800;font-size:176px;line-height:1;color:${C.W}">${d.getDate()}</div>
+        <div style="position:absolute;left:32px;bottom:56px;font-family:${F.serif};font-size:14px;color:${C.R};letter-spacing:2px">KEEPSAKE 400 ▸ ${d.getDate()}A</div>
+        <div style="position:absolute;right:32px;bottom:54px;font-family:${F.kai};font-size:17px;color:${C.W}">${esc(o.line) || wdName(d.getDay())}</div>`);
+  }},
+  { zh:'打字机', en:'Typewriter', render(o){
+      const d = NOW;
+      return box(C.W, `
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 33px,rgba(45,92,158,.25) 33px 34px)"></div>
+        <div style="position:absolute;left:34px;top:52px;font-family:${F.type};color:${C.K};font-size:34px;line-height:1.3">${WDEN[d.getDay()]},<br>${MEN[d.getMonth()]} ${d.getDate()},<br>${d.getFullYear()}.</div>
+        <div style="position:absolute;left:34px;right:30px;bottom:44px;font-family:${F.kai};font-size:20px;color:${C.K}">— ${esc(o.line) || T('今天，没有什么急事。', 'Nothing urgent today.')}</div>
+        <div style="position:absolute;right:34px;top:206px;width:104px;height:104px;border:3px solid ${C.R};border-radius:50%;transform:rotate(-14deg);display:grid;place-items:center;text-align:center;font-family:${F.serif};font-weight:800;color:${C.R};font-size:14px;line-height:1.3;opacity:.9">HIRONO<br><span style="font-size:24px">${pad(d.getMonth()+1)}·${pad(d.getDate())}</span><br>KEEPSAKE</div>`);
+  }},
+  { zh:'一周', en:'Week', render(o){
+      const d = NOW, start = new Date(d); start.setDate(d.getDate() - ((d.getDay() - o.weekStart + 7) % 7));
+      const cols = [...Array(7)].map((_, i) => { const x = new Date(start); x.setDate(start.getDate() + i); const on = x.toDateString() === d.toDateString();
+        return `<div style="flex:1;text-align:center;padding:12px 0 14px;border-radius:12px;${on ? `background:${C.B};color:${C.W}` : `color:${C.K}`}">
+          <div style="font-family:${F.kai};font-size:16px">${wdShort(x.getDay())}</div><div style="font-family:${F.hand};font-size:32px;line-height:1.25">${x.getDate()}</div></div>`; }).join('');
+      const y0 = new Date(d.getFullYear(), 0, 1), y1 = new Date(d.getFullYear() + 1, 0, 1), pct = Math.round((d - y0) / (y1 - y0) * 100);
+      return box(C.W, `
+        <div style="position:absolute;left:28px;top:24px;font-family:${F.kai};font-size:44px;color:${C.K}">${T(cnNum(d.getMonth()+1) + '月', MEN[d.getMonth()])}</div>
+        <div style="position:absolute;right:30px;top:40px;font-family:${F.hand};font-size:26px;color:${C.R}">${d.getFullYear()}</div>
+        <div style="position:absolute;left:18px;right:18px;top:106px;display:flex;gap:4px">${cols}</div>
+        <div style="position:absolute;left:30px;right:30px;top:236px;display:flex;justify-content:space-between;font-family:${F.kai};font-size:20px;color:${C.K}"><span>${T('第 ' + weekNo(d) + ' 周', 'Week ' + weekNo(d))}</span><span style="color:${C.G}">${T('今年走了 ' + pct + '%', pct + '% of the year')}</span></div>
+        <div style="position:absolute;left:30px;right:30px;top:272px;height:14px;border:2.5px solid ${C.K};border-radius:8px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${C.Y}"></div></div>
+        <div style="position:absolute;left:30px;right:30px;bottom:34px;border-top:2px solid ${C.K};padding-top:14px;font-family:${F.kai};font-size:20px;color:${C.K}">${esc(o.line) || T('这一周，慢慢来。', 'Take this week slowly.')}</div>`);
+  }},
+  { zh:'闹钟', en:'Alarm clock', render(o){
+      const d = NOW, L = `fill="none" stroke="${C.K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+      const ticks = [...Array(12)].map((_, i) => { const a = i / 12 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r1 = i % 3 ? 92 : 86;
+        return `<path d="M${(200 + c * r1).toFixed(1)} ${(196 + s * r1).toFixed(1)}L${(200 + c * 99).toFixed(1)} ${(196 + s * 99).toFixed(1)}"/>`; }).join('');
+      const bell = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-36 16C-38-22 38-22 36 16Z" fill="${C.Y}"/><path d="M-42 17h84"/><circle cx="0" cy="-22" r="5"/></g>`;
+      return box(C.W, `<svg width="400" height="400" viewBox="0 0 400 400" style="position:absolute;inset:0" ${L}>
+          <path d="M128 52C160 30 240 30 272 52"/><path d="M200 38v26"/><path d="M188 64h24"/>
+          ${bell(112, 92, -34)}${bell(288, 92, 34)}
+          <path d="M136 300l-22 32M264 300l22 32"/>
+          <circle cx="200" cy="196" r="122" fill="${C.W}"/>
+          <circle cx="200" cy="196" r="108"/>
+          ${ticks}
+          <path d="M163 268c22 8 52 8 74 0" stroke="${C.R}"/>
+        </svg>
+        <div style="position:absolute;left:0;right:0;top:118px;text-align:center;font-family:${F.hand};color:${C.K}">
+          <div style="font-size:22px">${T((d.getMonth()+1) + ' 月', MEN[d.getMonth()])}</div>
+          <div style="font-size:92px;line-height:.95">${d.getDate()}</div>
+          <div style="font-size:20px;color:${C.R}">${T('星期' + WD[d.getDay()], WDEN[d.getDay()])}</div></div>
+        <div style="position:absolute;left:24px;right:24px;bottom:22px;text-align:center;font-family:${F.hand};font-size:20px;color:${C.K};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.line) || T('叮，新的一天。', 'Ring ring, a new day.')}</div>`);
+  }},
+  { zh:'翻页', en:'Flip clock', render(o){
+      const d = NOW, card = (t, w, fs, bg = C.W, fg = C.K) => `<div style="position:relative;width:${w}px;height:${fs * 1.18}px;background:${bg};color:${fg};border-radius:10px;display:grid;place-items:center;font-family:${F.serif};font-weight:800;font-size:${fs}px;line-height:1">${t}<div style="position:absolute;left:0;right:0;top:50%;height:3px;background:${C.K}"></div></div>`;
+      const dd = pad(d.getDate());
+      return box(C.K, `
+        <div style="position:absolute;left:30px;top:28px;display:flex;gap:8px">${card(MSH[d.getMonth()], 96, 34, C.Y)}${card(d.getFullYear(), 118, 34, C.Y)}</div>
+        <div style="position:absolute;left:30px;top:94px;display:flex;gap:12px">${card(dd[0], 164, 150)}${card(dd[1], 164, 150)}</div>
+        <div style="position:absolute;left:32px;top:290px;color:${C.W};font-family:${F.kai};font-size:32px">${wdName(d.getDay())}</div>
+        <div style="position:absolute;left:32px;right:30px;top:338px;font-family:${F.kai};font-size:18px;color:${C.Y}">${esc(o.line)}</div>`);
+  }}
+];
+const calName = i => T(CAL[i].zh, CAL[i].en);
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* the picture a brand-new TV shows, so the screen is never blank */
+function helloArt(){
+  const rays = [...Array(8)].map((_, i) => { const a = i / 8 * Math.PI * 2 + .2, c = Math.cos(a), s = Math.sin(a); return `<path d="M${(292 + c * 58).toFixed(1)} ${(112 + s * 58).toFixed(1)}L${(292 + c * 74).toFixed(1)} ${(112 + s * 74).toFixed(1)}"/>`; }).join('');
+  return box(C.W, `<svg width="400" height="400" viewBox="0 0 400 400" style="position:absolute;inset:0" fill="none" stroke="${C.K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="292" cy="112" r="44" fill="${C.Y}"/>${rays}
+      <path d="M98 290v-48h42v46" fill="${C.W}"/><path d="M88 246l31-30 31 30z" fill="${C.R}"/><path d="M114 290v-20h11v20"/>
+      <path d="M-4 296C70 262 150 268 222 294S340 270 404 286V404H-4Z" fill="${C.G}"/>
+      <path d="M-4 342C90 326 200 336 404 328V404H-4Z" fill="${C.B}"/>
+      <path d="M40 368c14-4 26-4 40 0M250 362c14-4 26-4 40 0" stroke="${C.W}" stroke-width="3"/>
+    </svg>
+    <div style="position:absolute;left:34px;top:40px;font-family:${F.hand};font-size:52px;line-height:1;color:${C.K}">Hirono</div>
+    <div style="position:absolute;left:38px;top:98px;font-family:${F.hand};font-size:30px;color:${C.K}">keepsake</div>`);
+}
+
+function contentHTML(sp){
+  if (!sp) sp = { type:'empty' };
+  switch (sp.type){
+    case 'cal': return CAL[sp.style].render(sp.opts || S.cal);
+    case 'photo': return `<img class="fill" src="${S.inkView && sp.ink ? sp.ink : sp.src}" alt="">`;
+    case 'album': {
+      const list = sp.items || S.album; if (!list.length) return helloArt();
+      const it = list[(sp.i ?? S.albumIdx) % list.length];
+      return `<img class="fill" src="${S.inkView && it.ink ? it.ink : it.src}" alt="">`;
+    }
+    case 'sun': return box('#fff', `<div style="position:absolute;left:50px;top:40px;width:300px;height:200px">${SUN}</div><div style="position:absolute;left:0;right:0;top:250px;text-align:center;font-family:${F.hand};font-size:64px;line-height:1;color:#000">${sp.text || 'hello.'}</div>`);
+    default: return helloArt();
+  }
+}
+function specLabel(sp){
+  if (!sp) return T('开机画面', 'Welcome screen');
+  return ({ cal: T('日历：', 'Calendar: ') + (CAL[sp.style] ? calName(sp.style) : ''), album: T(`相册 ${sp.items?.length || 0} 张`, `Album, ${sp.items?.length || 0} photos`), photo: T('一张照片', 'A photo') })[sp.type] || '';
+}
+</script>
+<script>
+/* =========================================================
+   Router, sheet, toast
+   ========================================================= */
+const views = $('#views');
+const R = { stack: [] };
+const SCREENS = {};
+const ACT = {};
+
+function go(name, params = {}, opt = {}){
+  const v = document.createElement('div'); v.className = 'view'; v.dataset.name = name;
+  const prev = R.stack.at(-1);
+  views.appendChild(v);
+  const entry = { name, params, el: v };
+  R.stack.push(entry);
+  draw(entry);
+  if (prev){
+    if (!opt.instant){ v.classList.add('enter'); v.getBoundingClientRect(); requestAnimationFrame(() => v.classList.remove('enter')); }
+    prev.el.classList.add('behind');
+  }
+}
+function back(){
+  if (R.stack.length < 2) return;
+  const top = R.stack.pop();
+  top.unmount?.();
+  top.el.classList.add('leave');
+  setTimeout(() => top.el.remove(), 360);
+  const cur = R.stack.at(-1);
+  cur.el.classList.remove('behind');
+  draw(cur);
+}
+function backTo(name){
+  while (R.stack.length > 1 && R.stack.at(-1).name !== name){
+    const top = R.stack.pop(); top.unmount?.();
+    if (R.stack.at(-1).name === name || R.stack.length === 1){
+      top.el.classList.add('leave'); setTimeout(() => top.el.remove(), 360);
+    } else top.el.remove();
+  }
+  const cur = R.stack.at(-1); cur.el.classList.remove('behind'); draw(cur);
+}
+function resetTo(list){
+  R.stack.forEach(e => e.unmount?.());
+  views.innerHTML = ''; R.stack = [];
+  list.forEach(([n, p]) => go(n, p || {}, { instant: true }));
+}
+function draw(entry){
+  const sc = entry.el.querySelector('.scroll')?.scrollTop || 0;
+  entry.unmount?.(); entry.unmount = null;
+  entry.el.innerHTML = SCREENS[entry.name].html(entry.params, entry);
+  const s = entry.el.querySelector('.scroll'); if (s) s.scrollTop = sc;
+  sketch(entry.el);
+  entry.unmount = SCREENS[entry.name].mount?.(entry.el, entry.params, entry) || null;
+}
+const refresh = () => draw(R.stack.at(-1));
+const top_ = () => R.stack.at(-1);
+
+/* sheet */
+const sheet = $('#sheet'), pn = $('.pn', sheet);
+let sheetClose = null;
+function openSheet(html, mount){
+  pn.innerHTML = html; sheet.classList.add('open');
+  requestAnimationFrame(() => { sketch(pn); pn.dataset.sk = 'rect'; sketchSelf(pn); });
+  sheetClose = mount?.(pn) || null;
+}
+function sketchSelf(el){ el.querySelector(':scope > svg.skl')?.remove(); const w = el.offsetWidth, h = el.offsetHeight;
+  el.insertAdjacentHTML('afterbegin', `<svg class="skl" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${roughRect(2,2,w-4,h-4,26,+el.dataset.seed||3,1.2)}"/></svg>`); }
+function closeSheet(){ sheet.classList.remove('open'); sheetClose?.(); sheetClose = null; }
+ACT.closeSheet = closeSheet;
+
+/* toast */
+let toastT;
+function toast(msg){
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show'); sketchSelfPill(t);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function sketchSelfPill(el){ el.querySelector(':scope > svg.skl')?.remove(); const w = el.offsetWidth, h = el.offsetHeight;
+  el.insertAdjacentHTML('afterbegin', `<svg class="skl" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${roughEllipse(w/2,h/2,w/2-2,h/2-2,5,.03,.3)}"/></svg>`); }
+
+/* global click delegation */
+$('#screen').addEventListener('click', e => {
+  const a = e.target.closest('[data-act],[data-go],[data-back]');
+  if (!a) return;
+  if (a.hasAttribute('data-back')) return back();
+  if (a.dataset.go) return go(a.dataset.go, a.dataset.p ? JSON.parse(a.dataset.p) : {});
+  const fn = ACT[a.dataset.act]; if (fn) fn(a, e);
+});
+
+/* reusable bits */
+const bar = (title, right = '', noBack) => `<div class="bar">${noBack ? '<span class="ib"></span>' : `<button class="ib" data-back aria-label="${T('返回', 'Back')}">${I.back}</button>`}<div class="t">${title}</div>${right || '<span class="ib"></span>'}</div>`;
+const btn = (label, act, attrs = '') => `<button class="btn" data-sk="blob" ${act ? `data-act="${act}"` : ''} ${attrs}>${label}</button>`;
+const chips = (list, cur, act) => `<div class="chips">${list.map(([v, l]) => `<button class="chip ${v === cur ? 'on' : ''}" data-act="${act}" data-v="${v}" ${v === cur ? 'data-sk="pill"' : ''}>${l}</button>`).join('')}</div>`;
+</script>
+<script>
+/* =========================================================
+   Image tools: e-ink dithering, cropping, samples
+   ========================================================= */
+const PAL = [[29,29,27],[245,243,236],[194,58,46],[231,194,50],[45,92,158],[59,126,76]];
+function dither(ctx, w, h){
+  const im = ctx.getImageData(0, 0, w, h), d = im.data, f = new Float32Array(w * h * 3);
+  for (let i = 0, j = 0; i < d.length; i += 4, j += 3){
+    // a touch of contrast + saturation so the 6 inks read well
+    const r = d[i], g = d[i+1], b = d[i+2], l = (r + g + b) / 3;
+    f[j] = (l + (r - l) * 1.25 - 128) * 1.08 + 128; f[j+1] = (l + (g - l) * 1.25 - 128) * 1.08 + 128; f[j+2] = (l + (b - l) * 1.25 - 128) * 1.08 + 128;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const j = (y * w + x) * 3, r = f[j], g = f[j+1], b = f[j+2];
+    let best = 0, bd = 1e9;
+    for (let k = 0; k < 6; k++){ const p = PAL[k], dd = (r-p[0])**2 * .3 + (g-p[1])**2 * .59 + (b-p[2])**2 * .11; if (dd < bd){ bd = dd; best = k; } }
+    const p = PAL[best], er = r - p[0], eg = g - p[1], eb = b - p[2], o = (y * w + x) * 4;
+    d[o] = p[0]; d[o+1] = p[1]; d[o+2] = p[2]; d[o+3] = 255;
+    const push = (xx, yy, k) => { if (xx < 0 || xx >= w || yy >= h) return; const q = (yy * w + xx) * 3; f[q] += er * k; f[q+1] += eg * k; f[q+2] += eb * k; };
+    push(x+1, y, 7/16); push(x-1, y+1, 3/16); push(x, y+1, 5/16); push(x+1, y+1, 1/16);
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function canvas(w = 400, h = 400){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function toItem(srcCanvas, orig){
+  const src = srcCanvas.toDataURL('image/jpeg', .9);
+  const c = canvas(), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(srcCanvas, 0, 0); dither(x, 400, 400);
+  return { src, ink: c.toDataURL('image/png'), orig: orig || src };
+}
+function coverCrop(img){
+  const c = canvas(), x = c.getContext('2d'), s = Math.max(400 / img.width, 400 / img.height);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 400, 400);
+  x.drawImage(img, (400 - img.width * s) / 2, (400 - img.height * s) / 2, img.width * s, img.height * s);
+  return c;
+}
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+/* sample pictures (square), painted so the demo works without uploads */
+function sampleCanvases(){
+  const out = [];
+  const mk = paint => { const c = canvas(), x = c.getContext('2d'); paint(x); out.push(c); };
+  mk(x => { const g = x.createLinearGradient(0,0,0,230); g.addColorStop(0,'#8fc3e8'); g.addColorStop(1,'#f3e3c0'); x.fillStyle = g; x.fillRect(0,0,400,400);
+    x.fillStyle = '#f2b33d'; x.beginPath(); x.arc(290,140,46,0,7); x.fill();
+    x.fillStyle = '#2f6fae'; x.fillRect(0,220,400,100); x.fillStyle = '#5a9fd6'; for (let i=0;i<8;i++) x.fillRect(20+i*48,242+(i%3)*18,30,4);
+    x.fillStyle = '#ead6a6'; x.fillRect(0,318,400,82); x.fillStyle = '#c84a3a'; x.fillRect(84,272,8,60); x.beginPath(); x.moveTo(40,278); x.quadraticCurveTo(88,226,136,278); x.fill(); });
+  mk(x => { x.fillStyle = '#cfe6f2'; x.fillRect(0,0,400,400); x.fillStyle = '#5c9a5c'; x.beginPath(); x.ellipse(110,400,240,170,0,0,7); x.fill();
+    x.fillStyle = '#3f7d4c'; x.beginPath(); x.ellipse(330,410,210,190,0,0,7); x.fill();
+    x.fillStyle = '#f5f1e6'; x.fillRect(220,190,70,60); x.fillStyle = '#c23a2e'; x.beginPath(); x.moveTo(210,192); x.lineTo(255,150); x.lineTo(300,192); x.fill();
+    x.fillStyle = '#2d2d2d'; x.fillRect(248,220,16,30); x.fillStyle = '#fff'; [[60,70],[100,55],[310,80]].forEach(([a,b]) => { x.beginPath(); x.ellipse(a,b,32,13,0,0,7); x.fill(); }); });
+  mk(x => { x.fillStyle = '#f6efe2'; x.fillRect(0,0,400,400); x.strokeStyle = '#3b7e4c'; x.lineWidth = 8; x.beginPath(); x.moveTo(200,400); x.quadraticCurveTo(188,280,205,170); x.stroke();
+    x.fillStyle = '#3b7e4c'; x.beginPath(); x.ellipse(160,300,40,15,-.5,0,7); x.fill();
+    x.fillStyle = '#d4483a'; for (let i=0;i<6;i++){ x.beginPath(); x.ellipse(205+Math.cos(i)*46,150+Math.sin(i)*46,36,26,i,0,7); x.fill(); }
+    x.fillStyle = '#f0c63a'; x.beginPath(); x.arc(205,150,27,0,7); x.fill(); });
+  mk(x => { x.fillStyle = '#1f3561'; x.fillRect(0,0,400,400); x.fillStyle = '#f2d45a'; x.beginPath(); x.arc(300,110,44,0,7); x.fill();
+    x.fillStyle = '#1f3561'; x.beginPath(); x.arc(281,96,40,0,7); x.fill(); x.fillStyle = '#fff';
+    for (let i=0;i<46;i++){ x.fillRect((i*97)%400,(i*53)%250,3,3); }
+    x.fillStyle = '#111'; x.beginPath(); x.moveTo(0,400); x.lineTo(0,300); x.lineTo(90,250); x.lineTo(170,310); x.lineTo(260,262); x.lineTo(400,322); x.lineTo(400,400); x.fill(); });
+  return out;
+}
+
+/* ---------------- stickers (drawn in the 6 e-ink colours so they stay crisp on the device) ---------------- */
+const STICKERS = (() => {
+  const sw = `stroke="${C.K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+  const star = (cx, cy, R, r) => { let d = ''; for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * k).toFixed(1) + ' ' + (cy + Math.sin(a) * k).toFixed(1); } return d + 'Z'; };
+  const rays = [...Array(8)].map((_, i) => { const a = i / 8 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return `M${(50 + c * 31).toFixed(1)} ${(50 + s * 31).toFixed(1)}L${(50 + c * 45).toFixed(1)} ${(50 + s * 45).toFixed(1)}`; }).join('');
+  const petals = [...Array(5)].map((_, i) => { const a = -Math.PI / 2 + i / 5 * Math.PI * 2; return `<circle cx="${(50 + Math.cos(a) * 17).toFixed(1)}" cy="${(38 + Math.sin(a) * 17).toFixed(1)}" r="13" fill="${C.R}" ${sw}/>`; }).join('');
+  const list = [
+    `<path d="M50 86C31 72 12 58 13 37c1-13 11-21 22-20 8 0 13 5 15 11 3-7 9-12 17-12 12 1 21 10 20 23-1 20-18 34-37 47z" fill="${C.R}" ${sw}/>`,
+    `<path d="${star(50, 54, 42, 18)}" fill="${C.Y}" ${sw}/>`,
+    `<path d="${rays}" ${sw}/><circle cx="50" cy="50" r="22" fill="${C.Y}" ${sw}/>`,
+    `<path d="M27 76c-11 0-17-7-16-16 1-8 8-13 16-12 1-13 12-21 24-20 11 1 18 9 20 18 10-2 19 5 19 15 0 9-7 15-16 15z" fill="${C.W}" ${sw}/>`,
+    `<path d="M50 54c-1 12 0 24 2 38" fill="none" stroke="${C.G}" stroke-width="5" stroke-linecap="round"/><path d="M51 78c8-9 18-11 27-8-6 9-16 12-27 8z" fill="${C.G}" ${sw}/>${petals}<circle cx="50" cy="38" r="10" fill="${C.Y}" ${sw}/>`,
+    `<circle cx="50" cy="50" r="38" fill="${C.Y}" ${sw}/><path d="M38 40v7M62 40v7M33 58c9 11 25 11 34 0" fill="none" ${sw}/>`,
+    `<path d="M50 8C54 36 64 46 92 50 64 54 54 64 50 92 46 64 36 54 8 50 36 46 46 36 50 8z" fill="${C.B}" ${sw}/>`,
+    `<path d="M18 20h64c6 0 9 3 9 9v30c0 6-3 9-9 9H46L30 82l2-14H18c-6 0-9-3-9-9V29c0-6 3-9 9-9z" fill="${C.W}" ${sw}/><text x="50" y="56" text-anchor="middle" font-family="Chalkboard SE,Comic Sans MS,cursive" font-size="28" font-weight="700" fill="${C.K}">hi!</text>`,
+    `<path d="M17 72L11 30l21 17 18-29 18 29 21-17-6 42z" fill="${C.Y}" ${sw}/><path d="M17 83h66" ${sw}/><circle cx="50" cy="56" r="6" fill="${C.R}" ${sw}/>`,
+    `<rect x="6" y="32" width="88" height="36" rx="6" fill="${C.W}" ${sw}/><path d="M16 42h36" stroke="${C.Y}" stroke-width="12"/><text x="50" y="56.5" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="16" letter-spacing="1.5" fill="${C.R}">HIRONO</text>`
+  ];
+  return list.map(inner => {
+    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">${inner}</svg>`);
+    const img = new Image(); img.src = url;
+    return { url, img };
+  });
+})();
+
+/* file picking */
+const fileIn = $('#file');
+let pickCtx = null;
+function pickFiles(ctx){ pickCtx = ctx; fileIn.value = ''; fileIn.click(); }
+fileIn.addEventListener('change', async () => {
+  const files = [...fileIn.files]; if (!files.length || !pickCtx) return;
+  const ctx = pickCtx; pickCtx = null;
+  if (files.length === 1 || ctx.slot != null || ctx.from){
+    go('crop', { src: URL.createObjectURL(files[0]), slot: ctx.slot, from: ctx.from });
+    return;
+  }
+  const room = 12 - S.album.length, use = files.slice(0, room);
+  for (const f of use){ const img = await loadImg(URL.createObjectURL(f)); S.album.push(toItem(coverCrop(img), img.src)); }
+  refresh();
+  toast(files.length > room
+    ? T(`放进了 ${use.length} 张，还有 ${files.length - room} 张放不下`, `Added ${use.length}. ${files.length - room} didn't fit.`)
+    : T(`放进了 ${use.length} 张`, `Added ${use.length} photos`));
+});
+</script>
+<script>
+/* =========================================================
+   Screens
+   ========================================================= */
+function ensureDemo(){
+  if (S.devices.length) return;
+  S.devices = [
+    { id:'d1', name:'Hirono_Bear', battery:100, online:true, fw:'1.0.3', showing:null, synced:null },
+    { id:'d2', name:T('奶奶家的', 'Grandma\'s'), battery:15, online:false, fw:'1.0.1', showing:{ type:'cal', style:6, opts:{ style:6, weekStart:1, line:T('记得按时吃药', 'Take your pills') } }, synced:T('昨天', 'yesterday') }
+  ];
+}
+const devName = () => esc(dev().name);
+const sendLabel = () => T(`放到「${devName()}」上`, `Send to ${devName()}`);
+const statusLine = d => d.online ? T(`电量 ${d.battery}%`, `Battery ${d.battery}%`) : T(`不在附近，电量 ${d.battery}%`, `Out of range, battery ${d.battery}%`);
+const cancelBtn = () => `<button class="btn" data-act="closeSheet" style="color:#8a8a86">${T('算了', 'Cancel')}</button>`;
+
+/* ---------- welcome ---------- */
+SCREENS.welcome = { html: () => `
+  <div class="scroll full" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px">
+    <div style="font-size:29px">Hirono Keepsake.</div>
+    <div style="margin:40px 0 28px">${tv({ type:'sun', text:'hello.' }, 270)}</div>
+    <p style="font-family:var(--kai);font-size:22px;line-height:1.7;margin:0;text-align:center">${T('把喜欢的照片和日子，<br>放进口袋里的小电视。', 'Your favourite photos and days,<br>in a little pocket TV.')}</p>
+    <div style="flex:1;min-height:20px"></div>
+    <div style="width:100%">${btn(T('开始', 'Start'), 'start')}</div>
+    <p class="note" style="text-align:center;margin:12px 0 0">${T('继续即表示同意《用户协议》和《隐私政策》', 'By continuing you agree to the Terms and Privacy Policy')}</p>
+  </div>` };
+ACT.start = () => go('pair');
+
+/* ---------- pairing ---------- */
+SCREENS.pair = {
+  html(p){
+    const st = p.stage || 'guide', title = T('添加设备', 'Add a device');
+    if (st === 'guide') return bar(title) + `
+      <div class="scroll has-foot">
+        <div style="margin:24px 0 24px">${tv({ type:'sun', text:'...' }, 200)}</div>
+        <div style="font-size:24px;margin-bottom:16px">${T('先叫醒它', 'Wake it up first')}</div>
+        <div style="font-family:var(--kai);font-size:19px;line-height:2">
+          <div>1　${T('长按小设备背面按钮 3 秒', 'Hold the button on the back of the device for 3 s')}</div>
+          <div>2　${T('看到红灯一闪一闪，就可以了', 'When the red light blinks, you\'re set')} <span class="blink" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#c23a2e;vertical-align:middle"></span></div>
+        </div>
+      </div>
+      <div class="foot">${btn(T('开始搜索', 'Search'), 'pairStage', 'data-v="scan"')}</div>`;
+    if (st === 'scan') return bar(title) + `
+      <div class="scroll">
+        <div class="radar">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}
+          <div style="position:absolute;inset:0;display:grid;place-items:center">${I.bt.replace('class="ico"','class="ico" style="width:44px;height:44px"')}</div></div>
+        <p style="text-align:center;font-size:22px;margin:30px 0 6px">${T('正在找附近的小电视…', 'Looking for your TV…')}</p>
+        <p class="note" style="text-align:center;margin:0">${T('让它离手机近一点', 'Keep it close to your phone')}</p>
+      </div>`;
+    if (st === 'found') return bar(title) + `
+      <div class="scroll">
+        <div class="h" style="margin-top:20px">${T('找到了 1 台', 'Found 1 device')}</div>
+        <button data-act="pairStage" data-v="conn" data-sk="rect" data-seed="61" data-r="14" style="display:flex;align-items:center;gap:16px;width:100%;padding:16px;text-align:left">
+          ${tv({ type:'sun', text:'...' }, 80)}
+          <div style="flex:1"><div style="font-size:20px">Hirono Keepsake</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
+        </button>
+        <p class="note" style="margin-top:22px">${T('没找到？确认红灯在闪，然后', 'Not there? Check the red light is blinking, then')} <button data-act="pairStage" data-v="scan" style="text-decoration:underline;color:#000">${T('再找一次', 'search again')}</button></p>
+      </div>`;
+    if (st === 'conn') return bar(title) + `
+      <div class="scroll" style="text-align:center">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:70px 0 30px">
+          <div data-sk="rect" data-r="10" data-seed="71" style="width:56px;height:96px;display:grid;place-items:center">${I.user}</div>
+          <svg width="90" height="20" viewBox="0 0 90 20" class="ico"><path d="M4 10c14-3 26 3 40 0s28-3 42 0" stroke-dasharray="6 7"><animate attributeName="stroke-dashoffset" from="26" to="0" dur=".8s" repeatCount="indefinite"/></path></svg>
+          ${tv({ type:'sun', text:'...' }, 140)}
+        </div>
+        <p style="font-size:22px;margin:0 0 6px">${T('正在连接…', 'Connecting…')}</p>
+        <p class="note" style="margin:0">${T('别让它离开手机太远', 'Keep it nearby')}</p>
+      </div>`;
+    return bar(title, '', true) + `
+      <div class="scroll has-foot">
+        <div style="margin:24px 0 16px">${tv(null, 200)}</div>
+        <div class="h">${T('连上了，给它起个名字吧', 'Connected. Give it a name')}</div>
+        <div data-sk="rect" data-r="10" data-seed="81"><input class="field" id="devName" maxlength="16" value="${esc(p.name || 'Hirono_Bear')}"></div>
+      </div>
+      <div class="foot">${btn(T('完成', 'Done'), 'pairDone')}</div>`;
+  },
+  mount(el, p, entry){
+    let t;
+    if (p.stage === 'scan') t = setTimeout(() => { p.stage = 'found'; draw(entry); }, 2400);
+    if (p.stage === 'conn') t = setTimeout(() => { p.stage = 'name'; draw(entry); }, 1800);
+    return () => clearTimeout(t);
+  }
+};
+ACT.pairStage = a => { const e = top_(); e.params.stage = a.dataset.v; draw(e); };
+ACT.pairDone = () => {
+  const name = ($('#devName').value.trim() || 'Hirono_Bear');
+  S.devices.push({ id:'d' + Date.now(), name, battery:100, online:true, fw:'1.0.3', showing:null, synced:null });
+  S.active = S.devices.length - 1;
+  const from = top_().params.from, msg = T(`「${esc(name)}」已添加`, `${esc(name)} added`);
+  if (from){ backTo(from); toast(msg); } else { resetTo([['home']]); toast(msg); }
+};
+
+/* ---------- home ---------- */
+SCREENS.home = {
+  html(){
+    const d = dev(), sp = d.showing;
+    const feats = [['album', T('相册', 'Album'), FI.album], ['calendar', T('日历', 'Calendar'), FI.cal], ['location', T('位置', 'Location'), FI.loc]];
+    return `<div class="bar"><span style="font-size:25px">Hirono Keepsake.</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${scribble(22,'#000',6)}</button></div>
+    <div class="scroll">
+      <div style="margin:12px 0 0">${tv(sp, 290)}</div>
+      <button data-act="pickDevice" style="display:flex;align-items:center;gap:6px;margin:16px auto 0;font-size:25px">${esc(d.name)} ${I.down}</button>
+      <div class="note" style="text-align:center">${statusLine(d)}</div>
+      <div class="feat" style="margin-top:26px">${feats.map(([k, l, ic]) => `<button data-go="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
+      <p class="note" style="text-align:center;margin-top:44px">${T('一张照片，一个日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a day, worn close.<br>Hirono Keepsake remembers for you.')}</p>
+    </div>`;
+  }
+};
+ACT.pickDevice = () => openSheet(`
+  <div style="font-size:24px;margin-bottom:12px">${T('切换设备', 'Switch device')}</div>
+  ${S.devices.map((d, i) => `<button data-act="setDevice" data-i="${i}" style="display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left">
+    ${i === S.active ? scribble(20,'#000',i+2) : ring(20, i+2)}
+    <div style="flex:1"><div style="font-size:21px">${esc(d.name)}</div><div class="note">${statusLine(d)}</div></div></button>`).join('')}
+  <div style="margin-top:14px">${btn(T('添加一台', 'Add another'), 'addDevice')}</div>`);
+ACT.setDevice = a => { S.active = +a.dataset.i; closeSheet(); refresh(); };
+ACT.addDevice = () => { closeSheet(); go('pair', { from: top_().name }); };
+ACT.replay = a => {
+  const h = S.history[+a.dataset.i];
+  openSheet(`<div style="font-size:24px;margin-bottom:16px">${specLabel(h.spec)}</div>
+    <div style="display:flex;justify-content:center;margin-bottom:10px">${scr(h.spec, 230)}</div>
+    <p class="note">${T(`${h.t} 放到了「${esc(h.dev)}」`, `Sent to ${esc(h.dev)} at ${h.t}`)}</p>
+    ${btn(T('再放一次', 'Show again'), 'replayGo', `data-i="${a.dataset.i}"`)}`);
+};
+ACT.replayGo = a => { const h = S.history[+a.dataset.i]; closeSheet(); setTimeout(() => openSync(h.spec), 300); };
+
+/* ---------- album ---------- */
+SCREENS.album = {
+  html(p, entry){
+    const n = S.album.length, sel = Math.min(entry.sel || 0, Math.max(0, n - 1));
+    return bar(T('相册', 'Album'), `<span class="ib mono-num" style="font-size:20px;width:auto">${n}/12</span>`) + `
+    <div class="scroll has-foot">
+      <div style="padding:4px 0 0;margin-bottom:50px">${tv(n ? { type:'album', items:S.album, i:sel } : null, 200)}</div>
+      <div class="slots" id="slots">${slotsHTML(sel)}</div>
+      <p class="note">${T('在设备上换图？连按两下背面的按钮哦~', 'Change photos on the device? Just double-press the button on the back~')}</p>
+    </div>
+    <div class="foot">${btn(sendLabel(), 'syncAlbum', n ? '' : 'disabled')}</div>`;
+  },
+  mount(el, p, entry){
+    const grid = el.querySelector('#slots');
+    let pd = null;
+    const end = () => { if (!pd) return; clearTimeout(pd.t); const was = pd.drag; pd = null; if (was){ entry.dragged = true; setTimeout(() => entry.dragged = false, 60); draw(entry); } };
+    const start = () => {
+      if (!pd) return; pd.drag = true; entry.sel = pd.i;
+      navigator.vibrate?.(10);
+      grid.innerHTML = slotsHTML(pd.i, pd.i); sketch(grid);
+    };
+    grid.addEventListener('pointerdown', e => {
+      const s = e.target.closest('.slot.full'); if (!s || e.target.closest('.del')) return;
+      pd = { i:+s.dataset.i, x:e.clientX, y:e.clientY, mouse:e.pointerType === 'mouse', drag:false };
+      if (!pd.mouse) pd.t = setTimeout(start, 280);
+      grid.setPointerCapture?.(e.pointerId);
+    });
+    grid.addEventListener('pointermove', e => {
+      if (!pd) return;
+      if (!pd.drag){
+        if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) > 8){ if (pd.mouse) start(); else { clearTimeout(pd.t); pd = null; } }
+        return;
+      }
+      const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('.slot.full');
+      if (!hit) return;
+      const j = +hit.dataset.i;
+      if (j !== pd.i){
+        S.album.splice(j, 0, S.album.splice(pd.i, 1)[0]);
+        pd.i = j; entry.sel = j;
+        grid.innerHTML = slotsHTML(j, j); sketch(grid);
+        el.querySelector('.tv-scr').innerHTML = scr({ type:'album', items:S.album, i:j }, 200 * TVK);
+      }
+    });
+    grid.addEventListener('pointerup', end);
+    grid.addEventListener('pointercancel', end);
+    grid.addEventListener('touchmove', e => { if (pd?.drag) e.preventDefault(); }, { passive:false });
+    grid.addEventListener('contextmenu', e => e.preventDefault());
+  }
+};
+function slotsHTML(sel, dragI = -1){
+  return [...Array(12)].map((_, i) => {
+    const it = S.album[i];
+    if (it) return `<div class="slot full ${i === dragI ? 'lift' : ''}" role="button" tabindex="0" data-act="slot" data-i="${i}" ${i === sel ? `data-sk="rect" data-r="5" data-seed="${90+i}" style="padding:3px"` : ''}>
+      <img src="${S.inkView ? it.ink : it.src}" draggable="false" alt="${T('第' + (i+1) + '张', 'Photo ' + (i+1))}"><span class="n">${i+1}</span>
+      <span class="del" role="button" data-act="delSlot" data-i="${i}" aria-label="${T('删掉这张', 'Delete')}">${I.close}</span></div>`;
+    if (i === S.album.length) return `<button class="slot empty cam" data-go="camera" data-sk="rect" data-r="6" data-seed="${100+i}" data-j="1" aria-label="${T('拍照', 'Take a photo')}">${FI.camera}</button>`;
+    return `<button class="slot empty" data-act="add" data-sk="rect" data-r="6" data-seed="${100+i}" data-j="1" aria-label="${T('添加照片', 'Add photo')}">${I.plus}</button>`;
+  }).join('');
+}
+ACT.add = () => pickFiles({ slot: null });
+ACT.slot = a => {
+  const i = +a.dataset.i, e = top_();
+  if (e.dragged) return;
+  if ((e.sel || 0) !== i){ e.sel = i; return draw(e); }
+  const it = S.album[i];
+  openSheet(`<div style="font-size:24px;margin-bottom:14px">${T(`第 ${i+1} 张`, `Photo ${i+1}`)}</div>
+    <div style="display:flex;justify-content:center;margin-bottom:16px">${scr({ type:'photo', src:it.src, ink:it.ink }, 220)}</div>
+    <div style="display:grid;gap:6px">
+      ${btn(T('重新调整', 'Edit again'), 'reCrop', `data-i="${i}"`)}
+      <button class="btn" style="color:#8a8a86" data-act="delPhoto" data-i="${i}">${I.trash} ${T('删掉这张', 'Delete')}</button>
+    </div>`);
+};
+ACT.reCrop = a => { const i = +a.dataset.i, it = S.album[i]; closeSheet(); go('crop', { src: it.orig, slot: i, edit: it.edit }); };
+const delAt = i => { const e = top_(); S.album.splice(i, 1); if ((e.sel || 0) >= i && e.sel) e.sel--; refresh(); toast(T('删掉了', 'Deleted')); };
+ACT.delPhoto = a => { closeSheet(); delAt(+a.dataset.i); };
+ACT.delSlot = a => delAt(+a.dataset.i);
+ACT.useSamples = () => { sampleCanvases().forEach(c => S.album.push(toItem(c))); refresh(); toast(T('放进了 4 张示例图', 'Added 4 sample photos')); };
+ACT.syncAlbum = () => openSync({ type:'album', items:S.album.slice(), shuffle:false });
+
+/* ---------- crop: square frame, zoom, rotate, mirror, stickers ---------- */
+SCREENS.crop = {
+  html(p){
+    const fromCam = p.from === 'camera';
+    return bar(T('调整画面', 'Edit photo')) + `
+    <div class="scroll has-foot">
+      <div data-sk="rect" data-r="8" data-seed="120" style="padding:6px;width:338px;margin:6px auto 0">
+        <canvas id="cropC" width="400" height="400" style="width:326px;height:326px;display:block;border-radius:4px;touch-action:none;cursor:grab;background:#eee"></canvas></div>
+      <div id="stkBar"></div>
+      <div class="tools">
+        <button class="chip" data-act="cropRot">${I.rot} ${T('旋转', 'Rotate')}</button>
+        <button class="chip" data-act="cropFlip">${I.flip} ${T('镜像', 'Mirror')}</button>
+        <button class="chip" data-act="cropInk" id="inkBtn"></button>
+      </div>
+      <div class="lbl">${T('贴纸', 'Stickers')}</div>
+      <div class="stk">${STICKERS.map((s, i) => `<button data-act="addStk" data-i="${i}" aria-label="${T('贴纸', 'Sticker')} ${i+1}"><img src="${s.url}" alt=""></button>`).join('')}</div>
+    </div>
+ <div class="foot">${false
+      ? `<div style="display:flex;gap:4px;align-items:center"><button class="chip" style="color:#000;flex:none;padding-left:0" data-act="cropSave">${T('存进相册', 'Save to album')}</button><div style="flex:1">${btn(sendLabel(), 'cropSend')}</div></div>`
+      : btn(p.slot != null ? T('换上这张', 'Replace photo') : T('放进相册', 'Add to album'), 'cropSave')}</div>`;
+  },
+  mount(el, p, entry){
+    const c = el.querySelector('#cropC'), x = c.getContext('2d', { willReadFrequently: true });
+    const st = entry.st ||= Object.assign({ img:null, zoom:1, dx:0, dy:0, rot:0, flip:false, stk:[], sel:-1, ink:S.inkView }, p.edit ? JSON.parse(JSON.stringify(p.edit)) : {});
+    const corner = (k, sx, sy) => { const h = k.s / 2 + 8, cs = Math.cos(k.r), sn = Math.sin(k.r); return [k.x + cs * sx * h - sn * sy * h, k.y + sn * sx * h + cs * sy * h]; };
+    const HANDLES = { del:[-1, -1], rot:[1, -1], size:[1, 1] };
+    const paint = clean => {
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 400, 400);
+      if (st.img){
+        const iw = st.img.width, ih = st.img.height, w = st.rot % 2 ? ih : iw, h = st.rot % 2 ? iw : ih;
+        const s = Math.max(400 / w, 400 / h) * st.zoom;
+        x.save(); x.translate(200 + st.dx, 200 + st.dy); if (st.flip) x.scale(-1, 1); x.rotate(st.rot * Math.PI / 2); x.scale(s, s);
+        x.drawImage(st.img, -iw / 2, -ih / 2); x.restore();
+      }
+      st.stk.forEach(k => { const im = STICKERS[k.i].img; if (!im.complete) return; x.save(); x.translate(k.x, k.y); x.rotate(k.r); x.drawImage(im, -k.s / 2, -k.s / 2, k.s, k.s); x.restore(); });
+      if (clean) return;
+      if (st.ink) dither(x, 400, 400);
+      const k = st.stk[st.sel];
+      if (k){
+        x.save(); x.translate(k.x, k.y); x.rotate(k.r); x.setLineDash([8, 6]); x.lineWidth = 2.5; x.strokeStyle = '#000'; x.strokeRect(-k.s / 2 - 8, -k.s / 2 - 8, k.s + 16, k.s + 16); x.restore();
+        x.lineWidth = 2.5; x.lineCap = 'round'; x.strokeStyle = '#000';
+        for (const [n, [sx, sy]] of Object.entries(HANDLES)){
+          const [hx, hy] = corner(k, sx, sy);
+          x.save(); x.translate(hx, hy); x.beginPath(); x.arc(0, 0, 15, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.stroke(); x.beginPath();
+          if (n === 'del'){ x.moveTo(-5, -5); x.lineTo(5, 5); x.moveTo(5, -5); x.lineTo(-5, 5); }
+          if (n === 'rot'){ x.arc(0, 0, 6.5, -Math.PI * .9, Math.PI * .55); x.moveTo(-6.5, -3.5); x.lineTo(-6.8, 1.5); x.lineTo(-2, .5); }
+          if (n === 'size'){ x.moveTo(-5, -5); x.lineTo(5, 5); x.moveTo(-5, -1); x.lineTo(-5, -5); x.lineTo(-1, -5); x.moveTo(5, 1); x.lineTo(5, 5); x.lineTo(1, 5); }
+          x.stroke(); x.restore();
+        }
+      }
+    };
+    const ui = () => {
+      el.querySelector('#stkBar').innerHTML = `<p class="note" style="text-align:center;margin:8px 0 4px">${st.sel >= 0
+        ? T('拖角上的圆点旋转、缩放，双指也行。', 'Drag to move. Use the corner dots to turn or resize — or pinch.')
+        : ''}</p>`;
+      el.querySelector('#inkBtn').textContent = st.ink ? T('看原图', 'Original') : T('看墨水屏效果', 'E-ink preview');
+    };
+    st.paint = paint; st.ui = ui; st.canvas = c; ui();
+    let raf = 0; const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+    if (!st.img) loadImg(p.src).then(img => { st.img = img; paint(); }); else paint();
+    STICKERS.forEach(s => s.img.complete || s.img.addEventListener('load', redraw, { once: true }));
+    const pts = new Map(); let g = null;
+    const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 400 / r.width, (e.clientY - r.top) * 400 / r.height]; };
+    const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
+    const startPinch = () => { const t = two(), k = st.stk[st.sel];
+      g = k ? { pinch:'stk', k, t, s0:k.s, r0:k.r, x0:k.x, y0:k.y } : { pinch:'img', t, z0:st.zoom, dx0:st.dx, dy0:st.dy }; };
+    c.addEventListener('pointerdown', e => {
+      c.setPointerCapture(e.pointerId); const P = pos(e); pts.set(e.pointerId, P);
+      if (pts.size === 2) return startPinch();
+      if (pts.size > 2) return;
+      const [px, py] = P, cur = st.stk[st.sel];
+      if (cur) for (const [n, [sx, sy]] of Object.entries(HANDLES)){
+        const [hx, hy] = corner(cur, sx, sy);
+        if (Math.hypot(px - hx, py - hy) < 26){
+          if (n === 'del'){ st.stk.splice(st.sel, 1); st.sel = -1; g = null; ui(); paint(); return; }
+          g = { handle:n, k:cur, a0: Math.atan2(py - cur.y, px - cur.x), r0: cur.r }; return;
+        }
+      }
+      let hit = -1;
+      for (let i = st.stk.length - 1; i >= 0; i--){ const k = st.stk[i]; if (Math.hypot(px - k.x, py - k.y) < k.s / 2 + 8){ hit = i; break; } }
+      if (hit >= 0){ const k = st.stk[hit]; st.sel = hit; g = { stk:k, px, py, ox:k.x, oy:k.y }; }
+      else { st.sel = -1; g = { px, py, ox:st.dx, oy:st.dy }; }
+      ui(); paint();
+    });
+    c.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId) || !g) return; pts.set(e.pointerId, pos(e));
+      if (g.pinch && pts.size >= 2){
+        const t = two(), f = t.d / g.t.d, mx = t.m[0] - g.t.m[0], my = t.m[1] - g.t.m[1];
+        if (g.pinch === 'stk'){ g.k.s = Math.min(380, Math.max(36, g.s0 * f)); g.k.r = g.r0 + t.a - g.t.a; g.k.x = g.x0 + mx; g.k.y = g.y0 + my; }
+        else { st.zoom = Math.min(4, Math.max(1, g.z0 * f)); st.dx = g.dx0 + mx; st.dy = g.dy0 + my; }
+        return redraw();
+      }
+      const [px, py] = pts.get(e.pointerId);
+      if (g.handle === 'rot') g.k.r = g.r0 + Math.atan2(py - g.k.y, px - g.k.x) - g.a0;
+      else if (g.handle === 'size') g.k.s = Math.min(380, Math.max(36, (Math.hypot(px - g.k.x, py - g.k.y) / Math.SQRT2 - 8) * 2));
+      else if (g.stk){ g.stk.x = g.ox + px - g.px; g.stk.y = g.oy + py - g.py; }
+      else if (!g.pinch){ st.dx = g.ox + px - g.px; st.dy = g.oy + py - g.py; }
+      redraw();
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2 && g?.pinch) g = null; if (!pts.size) g = null; };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('wheel', e => { e.preventDefault(); const f = Math.exp(-e.deltaY * .002), k = st.stk[st.sel];
+      if (k) k.s = Math.min(380, Math.max(36, k.s * f)); else st.zoom = Math.min(4, Math.max(1, st.zoom * f)); redraw(); }, { passive:false });
+  }
+};
+const cropSt = () => top_().st;
+ACT.cropRot = () => { const st = cropSt(); st.rot = (st.rot + 1) % 4; st.paint(); };
+ACT.cropFlip = () => { const st = cropSt(); st.flip = !st.flip; st.paint(); };
+ACT.cropInk = () => { const st = cropSt(); st.ink = !st.ink; st.ui(); st.paint(); };
+ACT.addStk = a => {
+  const st = cropSt(), n = st.stk.length;
+  st.stk.push({ i:+a.dataset.i, x:200 + (n * 37) % 120 - 60, y:200 + (n * 53) % 120 - 60, s:110, r:0 });
+  st.sel = st.stk.length - 1; st.ui(); st.paint();
+};
+function cropExport(){
+  const st = cropSt(), p = top_().params;
+  st.paint(true);
+  const item = toItem(st.canvas, p.src);
+  item.edit = { zoom:st.zoom, dx:st.dx, dy:st.dy, rot:st.rot, flip:st.flip, stk:st.stk.map(k => ({ ...k })) };
+  st.paint();
+  return item;
+}
+ACT.cropSave = () => {
+  const st = cropSt(), p = top_().params; if (!st.img) return;
+  if (p.slot == null && S.album.length >= 12) return toast(T('相册满了，先删掉一张', 'Album is full. Delete one first.'));
+  const item = cropExport();
+  if (p.slot != null) S.album[p.slot] = item; else S.album.push(item);
+  if (p.from === 'camera'){ backTo('album'); top_().sel = S.album.length - 1; refresh(); }
+  else back();
+  toast(p.slot != null ? T('换好了', 'Replaced') : T('放进相册了', 'Added to album'));
+};
+ACT.cropSend = () => { if (!cropSt().img) return; const it = cropExport(); openSync({ type:'photo', src:it.src, ink:it.ink }); };
+
+/* ---------- camera ---------- */
+SCREENS.camera = {
+  html(){
+    const grid = `<svg viewBox="0 0 326 326" width="326" height="326" style="position:absolute;inset:0;pointer-events:none" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"><path d="M108.7 0v326M217.3 0v326M0 108.7h326M0 217.3h326"/></svg>`;
+    return bar(T('相机', 'Camera')) + `
+    <div class="scroll">
+      <div data-sk="rect" data-r="8" data-seed="200" style="padding:6px;width:338px;margin:12px auto 0">
+        <div style="position:relative;width:326px;height:326px;overflow:hidden;border-radius:4px;background:#d6d6d2">
+          <video id="camV" playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+          <canvas id="camF" width="400" height="400" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas>
+          ${grid}
+          <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div>
+        </div></div>
+      <p class="note" id="camMsg" style="text-align:center;margin:10px 0 0;min-height:24px">${T('方框里拍到的，就是小电视上的样子', 'What\'s in the square is what the TV shows')}</p>
+      <div style="display:flex;align-items:center;justify-content:space-around;margin-top:26px">
+        <button data-act="camPick" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;width:76px">${FI.album.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('手机相册', 'Library')}</button>
+        <button data-act="shoot" class="shut" aria-label="${T('拍照', 'Take photo')}">${ring(84, 33)}<span style="position:absolute;inset:0;display:grid;place-items:center">${scribble(58, '#000', 34)}</span></button>
+        <button data-act="camFlip" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;width:76px">${I.camflip.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('换镜头', 'Flip')}</button>
+      </div>
+    </div>`;
+  },
+  mount(el, p, entry){
+    const v = el.querySelector('#camV'), f = el.querySelector('#camF'), msg = el.querySelector('#camMsg');
+    const face = entry.face ||= 'environment';
+    let stream = null, dead = false;
+    entry.cam = { v, f }; entry.fake = true;
+    const fake = () => {
+      if (dead || stream) return;
+      f.getContext('2d').drawImage(sampleCanvases()[0], 0, 0); f.style.display = 'block';
+      msg.textContent = T('演示：没拿到摄像头，先用一张示例画面代替', 'Demo: no camera access, using a sample scene');
+    };
+    const to = setTimeout(fake, 3500);
+    if (navigator.mediaDevices?.getUserMedia){
+      navigator.mediaDevices.getUserMedia({ video:{ facingMode:face, width:{ ideal:1280 }, height:{ ideal:1280 } }, audio:false })
+        .then(s => { if (dead){ s.getTracks().forEach(t => t.stop()); return; } stream = s; clearTimeout(to); v.srcObject = s; v.style.display = 'block'; f.style.display = 'none'; v.style.transform = face === 'user' ? 'scaleX(-1)' : ''; entry.fake = false; })
+        .catch(() => { clearTimeout(to); fake(); });
+    } else { clearTimeout(to); fake(); }
+    return () => { dead = true; clearTimeout(to); stream?.getTracks().forEach(t => t.stop()); };
+  }
+};
+ACT.camFlip = () => { const e = top_(); e.face = e.face === 'user' ? 'environment' : 'user'; draw(e); };
+ACT.camPick = () => pickFiles({ slot:null, from:'camera' });
+ACT.shoot = () => {
+  const e = top_(), { v, f } = e.cam, c = canvas(), x = c.getContext('2d');
+  if (!e.fake && v.videoWidth){
+    const s = Math.min(v.videoWidth, v.videoHeight);
+    if (e.face === 'user'){ x.translate(400, 0); x.scale(-1, 1); }
+    x.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 400, 400);
+  } else {
+    if (f.style.display !== 'block') f.getContext('2d').drawImage(sampleCanvases()[0], 0, 0);
+    x.drawImage(f, 0, 0);
+  }
+  const fl = e.el.querySelector('#flash'); fl.style.transition = 'none'; fl.style.opacity = 1;
+  requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity .35s'; fl.style.opacity = 0; }));
+  setTimeout(() => go('crop', { src: c.toDataURL('image/jpeg', .92), slot:null, from:'camera' }), 280);
+};
+
+/* ---------- location ---------- */
+function locMap(o){
+  const hx = 140, hy = 168, px = 212, py = 108;
+  const L = 'fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  return { svg:`<svg viewBox="0 0 326 288" width="326" height="288" style="display:block" ${L}>
+    <path d="M-4 70C80 66 200 74 330 64" stroke-width="9" stroke="#e9e9e5"/><path d="M-4 70C80 66 200 74 330 64" stroke-width="1.3" stroke="#bdbdb8"/>
+    <path d="M-4 214C90 220 220 206 330 212" stroke-width="9" stroke="#e9e9e5"/><path d="M-4 214C90 220 220 206 330 212" stroke-width="1.3" stroke="#bdbdb8"/>
+    <path d="M86 -4C82 90 92 190 84 292" stroke-width="9" stroke="#e9e9e5"/><path d="M86 -4C82 90 92 190 84 292" stroke-width="1.3" stroke="#bdbdb8"/>
+    <path d="M250 -4C256 100 246 200 254 292" stroke-width="9" stroke="#e9e9e5"/><path d="M250 -4C256 100 246 200 254 292" stroke-width="1.3" stroke="#bdbdb8"/>
+    <path d="M100 290L330 100" stroke-width="1.3" stroke="#bdbdb8" stroke-dasharray="2 5"/>
+    <path d="M270 236c10-8 30-10 44 0 6 10 0 30-14 34-16 4-36-2-36-16 0-8 2-14 6-18z" stroke="#9a9a95" stroke-width="1.5"/>
+    <path d="M276 252l4-6 4 6M292 256l4-7 4 7" stroke="#9a9a95" stroke-width="1.3"/>
+    <path d="M14 14h52v38H14z" stroke="#9a9a95" stroke-width="1.5"/><path d="M22 24h10M22 32h18M22 40h8" stroke="#9a9a95" stroke-width="1.2"/>
+    <path d="M${hx-12} ${hy+11}v-13h24v13zM${hx-16} ${hy}l16-14 16 14" fill="#fff"/><path d="M${hx-3} ${hy+11}v-7h6v7"/>
+    <path d="M${px} ${py+40}c-3-8-20-22-20-38a20 20 0 0 1 40 0c0 16-17 30-20 38z" fill="#fff" stroke-width="2.4"/>
+    <circle cx="${px}" cy="${py+2}" r="7" fill="#c23a2e" stroke="none"/>
+    <path d="M${px-6} ${py+44}c4 2 8 2 12 0" stroke-width="1.5"/>
+  </svg>` };
+}
+SCREENS.location = {
+  html(){
+    const d = dev(), o = S.loc, m = locMap(o);
+    return bar(T('位置', 'Location')) + `
+    <div class="scroll">
+      <div data-sk="rect" data-r="8" data-seed="210" style="padding:6px;width:338px;margin:6px auto 0"><div style="border-radius:4px;overflow:hidden">${m.svg}</div></div>
+      <div style="font-size:25px;margin-top:14px">${esc(d.name)}</div>
+      <div class="note">${T('幸福路 18 号附近，离家 320 米', 'Near 18 Xingfu Rd, 320 m from home')}，${o.t || T('2 分钟前', '2 min ago')}</div>
+      <div class="tools" style="margin-top:12px">
+        <button class="chip" data-act="locRefresh">${T('刷新位置', 'Refresh')}</button>
+        <button class="chip" data-act="locRing">${T('让它响一下', 'Make it ring')}</button>
+        <button class="chip" data-act="locNav">${T('导航过去', 'Directions')}</button>
+      </div>
+      <p class="note" style="margin-top:18px">${T('位置来自设备最近一次上报，每 5 分钟更新一次。', 'Location comes from the device\'s latest report, every 5 minutes.')}</p>
+    </div>`;
+  }
+};
+ACT.locRefresh = () => { S.loc.t = T('刚刚', 'just now'); refresh(); toast(T('位置更新了', 'Location updated')); };
+ACT.locRing = () => toast(T('它在响了，叮叮叮', 'Ringing… ding ding'));
+ACT.locNav = () => toast(T('演示：这里会打开手机地图', 'Demo: this opens your maps app'));
+
+/* ---------- calendar ---------- */
+SCREENS.calendar = {
+  html(){
+    const o = S.cal;
+    return bar(T('日历', 'Calendar')) + `
+    <div class="scroll has-foot">
+      <div class="stick" id="calTop">${tv({ type:'cal', style:o.style, opts:o }, 210)}</div>
+      <div class="h" style="margin-top:14px">${T('挑一个样式', 'Pick a style')}</div>
+      <div class="styles">${CAL.map((c, i) => `<button data-act="calStyle" data-i="${i}" ${i === o.style ? `data-sk="rect" data-r="10" data-seed="${40+i}"` : ''}>
+        <span class="thumb" data-i="${i}">${scr({ type:'cal', style:i, opts:o }, 130)}</span>
+        <span>${i === o.style ? scribble(12,'#000',i+3) + ' ' : ''}${calName(i)}</span></button>`).join('')}</div>
+      <div class="lbl">${T('一周从哪天开始', 'Week starts on')}</div>
+      ${chips([[1, T('周一', 'Monday')], [0, T('周日', 'Sunday')]], o.weekStart, 'calWS')}
+      <div class="lbl">${T('写一句给这些日子的话', 'A line for these days')}</div>
+      <div data-sk="rect" data-r="10" data-seed="130" style="position:relative"><input class="field" id="calLine" maxlength="${T(16, 28)}" placeholder="${T('比如：慢慢来，比较快', 'e.g. Slow is fast')}" value="${esc(o.line)}" style="padding-right:64px"><span id="calCnt" class="mono-num" style="position:absolute;right:14px;bottom:6px;font-size:14px;color:var(--pencil)">${[...o.line].length}/${T(16, 28)}</span></div>
+    </div>
+    <div class="foot">${btn(sendLabel(), 'syncCal')}</div>`;
+  },
+  mount(el){
+    el.querySelector('#calLine').addEventListener('input', e => {
+      S.cal.line = e.target.value; el.querySelector('#calCnt').textContent = `${[...S.cal.line].length}/${T(16, 28)}`;
+      el.querySelector('#calTop .tv-scr').innerHTML = scr({ type:'cal', style:S.cal.style, opts:S.cal }, 210 * TVK);
+      $$('.thumb', el).forEach(t => t.innerHTML = scr({ type:'cal', style:+t.dataset.i, opts:S.cal }, 130));
+    });
+  }
+};
+ACT.calStyle = a => { S.cal.style = +a.dataset.i; refresh(); };
+ACT.calWS = a => { S.cal.weekStart = +a.dataset.v; refresh(); };
+ACT.syncCal = () => openSync({ type:'cal', style:S.cal.style, opts:{ ...S.cal } });
+
+/* ---------- sync sheet ---------- */
+function openSync(spec){
+  const d = dev(), nm = esc(d.name);
+  let stage = d.online ? 'wake' : 'offline', timers = [];
+  const render = () => {
+    let h = '';
+    if (stage === 'offline') h = `
+      <div style="font-size:24px;margin-bottom:6px">${T(`「${nm}」不在附近`, `${nm} is out of range`)}</div>
+      <p class="note" style="margin:0 0 18px">${T('让它靠近手机，按一下背面的按钮，再试一次。', 'Bring it close, press the button on the back, then try again.')}</p>
+      <div style="display:flex;justify-content:center;margin-bottom:16px;opacity:.5">${tv(d.showing, 150)}</div>
+      ${btn(T('再试一次', 'Try again'), 'syncRetry')}
+      <button class="btn" style="color:#8a8a86" data-act="syncSwitch">${T('换一台设备', 'Use another device')}</button>`;
+    if (stage === 'finding') h = `<div style="font-size:24px;margin:10px 0 18px">${T(`正在找「${nm}」…`, `Looking for ${nm}…`)}</div>
+      <div class="radar" style="width:120px;height:120px;margin:10px auto 20px">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}</div>`;
+    if (stage === 'wake') h = `
+      <div style="font-size:24px;margin-bottom:6px">${T('按一下小电视背面的按钮', 'Press the button on the back')}</div>
+      <p class="note" style="margin:0 0 14px">${T('墨水屏平时在睡觉，按一下它才会醒来接收。', 'The screen sleeps to save power. A press wakes it up to receive.')}</p>
+      <div style="display:flex;justify-content:center;margin:6px 0 20px">
+        <div data-sk="rect" data-r="22" data-seed="160" style="width:160px;height:160px;display:grid;place-items:center">
+          <div style="position:relative">${ring(54, 12)}<span class="blink" style="position:absolute;right:-16px;bottom:-4px;width:10px;height:10px;border-radius:50%;background:#c23a2e"></span></div>
+          <span class="note" style="position:absolute;bottom:8px">${T('背面', 'back')}</span>
+        </div></div>
+      ${btn(T('按好了', 'Done, it\'s awake'), 'syncSend')}`;
+    if (stage === 'send' || stage === 'refresh'){
+      const n = spec.type === 'album' ? spec.items.length : 1;
+      h = `<div style="font-size:24px;margin-bottom:12px">${stage === 'send' ? T(`正在传给「${nm}」`, `Sending to ${nm}`) : T('小电视正在换画面', 'The screen is refreshing')}</div>
+      <div style="display:flex;justify-content:center">${scr(spec, 200)}</div>
+      <div class="prog" data-sk="rect" data-r="8" data-seed="170"><i id="pg"></i></div>
+      <p class="note" id="pgT" style="margin:0">${stage === 'send' ? (n > 1 ? T(`第 1 / ${n} 张`, `Photo 1 of ${n}`) : T('传输中', 'Sending')) : T('墨水屏换画面要十几秒，闪几下是正常的', 'E-ink takes 10–20 s and flickers a few times. That\'s normal.')}</p>`;
+    }
+    if (stage === 'done') h = `
+      <div style="display:flex;justify-content:center;margin:6px 0 4px"><svg class="drawn ico" width="76" height="66" viewBox="0 0 76 66" style="stroke-width:3"><path d="M10 36c7 6 13 12 19 20 11-17 23-32 38-46"/></svg></div>
+      <div style="font-size:26px;text-align:center">${T('放好了', 'Sent')}</div>
+      <p class="note" style="text-align:center;margin:4px 0 18px">${T(`「${nm}」现在显示：`, `${nm} is now showing: `)}${specLabel(spec)}</p>
+      ${btn(T('回首页', 'Back to home'), 'syncDone')}`;
+    pn.innerHTML = h; sketch(pn); sketchSelf(pn);
+    if (stage === 'finding') timers.push(setTimeout(() => { d.online = true; stage = 'wake'; render(); }, 1600));
+    if (stage === 'send' || stage === 'refresh'){
+      const n = spec.type === 'album' ? spec.items.length : 1, dur = stage === 'send' ? 900 + n * 180 : 1600, t0 = performance.now();
+      const tick = () => {
+        const k = Math.min(1, (performance.now() - t0) / dur), pg = $('#pg', pn), tt = $('#pgT', pn);
+        if (!pg) return;
+        pg.style.width = `calc(${k * 100}% - 6px)`;
+        if (stage === 'send' && n > 1) tt.textContent = T(`第 ${Math.min(n, Math.floor(k * n) + 1)} / ${n} 张`, `Photo ${Math.min(n, Math.floor(k * n) + 1)} of ${n}`);
+        if (k < 1) timers.push(requestAnimationFrame(tick)); else { stage = stage === 'send' ? 'refresh' : 'done'; if (stage === 'done') commit(); render(); }
+      };
+      requestAnimationFrame(tick);
+    }
+  };
+  const commit = () => {
+    d.showing = spec; d.synced = hhmm(new Date());
+    S.history.unshift({ spec, t: d.synced, dev: d.name }); S.history = S.history.slice(0, 8);
+  };
+  ACT.syncRetry = () => { stage = 'finding'; render(); };
+  ACT.syncSwitch = () => { closeSheet(); setTimeout(ACT.pickDevice, 320); };
+  ACT.syncSend = () => { stage = 'send'; render(); };
+  ACT.syncDone = () => { closeSheet(); backTo('home'); };
+  sheet.classList.add('open');
+  render();
+  sheetClose = () => timers.forEach(t => { clearTimeout(t); cancelAnimationFrame(t); });
+}
+
+/* ---------- me ---------- */
+SCREENS.me = {
+  html(){
+    const line = (label, act, right = '', go) => `<button ${go ? `data-go="${go}"` : `data-act="${act}"`} class="row" style="width:100%;padding:13px 0;font-size:23px;text-align:left"><span>${label}</span><span class="note" style="font-size:17px">${right}</span></button>`;
+    return bar('', '') + `
+    <div class="scroll">
+      <div style="display:flex;align-items:center;gap:18px;margin:16px 0 34px">
+        <div style="position:relative;width:70px;height:70px">${ring(70, 21)}<svg viewBox="0 0 70 70" width="70" height="70" class="ico" style="position:absolute;inset:0"><path d="M26 30c.3-1.6.2-3.1 0-4.5M44 30c.2-1.6.2-3 0-4.4M25 42c6 5.6 14 5.6 20-.5"/></svg></div>
+        <div><button data-act="rename" style="font-size:30px">${esc(S.user.name)}</button><div class="note">${T('点名字可以改', 'Tap your name to change it')}</div></div>
+      </div>
+      ${line(T('我的设备', 'My devices'), null, T(S.devices.length + ' 台', S.devices.length), 'devices')}
+      ${line(T('语言', 'Language'), 'lang', T('简体中文', 'English'))}
+      ${line(T('怎么用', 'How it works'), 'guide')}
+      ${line(T('说说意见', 'Send feedback'), 'feedback')}
+      ${line(T('关于 hirono keepsake', 'About hirono keepsake'), 'about')}
+      <div style="height:30px"></div>
+      ${line(T('退出登录', 'Log out'), 'logout')}
+      <button data-act="delAccount" class="note" style="padding:10px 0;font-size:15px">${T('删除账户', 'Delete account')}</button>
+    </div>`;
+  }
+};
+ACT.meInk = () => { S.inkView = !S.inkView; refresh(); };
+ACT.lang = () => openSheet(`<div style="font-size:24px;margin-bottom:10px">${T('语言', 'Language')}</div>
+  ${[['zh', '简体中文'], ['en', 'English']].map(([k, l]) => `<button data-act="setLang" data-v="${k}" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;font-size:22px;text-align:left">${LANG === k ? scribble(20, '#000', 7) : ring(20, 8)} ${l}</button>`).join('')}`);
+ACT.setLang = a => { closeSheet(); setLang(a.dataset.v); };
+ACT.feedback = () => toast(T('谢谢，会认真看的', 'Thanks, we read every one'));
+ACT.rename = () => openSheet(`<div style="font-size:24px;margin-bottom:14px">${T('你想被怎么称呼', 'What should we call you?')}</div>
+  <div data-sk="rect" data-r="10" data-seed="180"><input class="field" id="uName" maxlength="16" value="${esc(S.user.name)}"></div>
+  <div style="margin-top:16px">${btn(T('保存', 'Save'), 'renameGo')}</div>`);
+ACT.renameGo = () => { S.user.name = $('#uName').value.trim() || S.user.name; closeSheet(); refresh(); toast(T('保存了', 'Saved')); };
+ACT.guide = () => openSheet(`<div style="font-size:24px;margin-bottom:12px">${T('怎么用', 'How it works')}</div>
+  <div style="font-family:var(--kai);font-size:18px;line-height:1.9">
+  <div>1　${T('在首页挑一种：相册、相机、日历', 'Pick Album, Camera or Calendar on the home screen')}</div>
+  <div>2　${T('做好后点「放到小电视上」', 'Tap “Send to …” when it\'s ready')}</div>
+  <div>3　${T('按一下小电视背面的按钮，等它换画面', 'Press the button on the back and wait for the screen to change')}</div></div>
+  <p class="note">${T('相册最多 12 张，连按两下背面的按钮换下一张。日历每天零点自己翻页。', 'The album holds up to 12 photos. Double-press the back button for the next one. The calendar turns the page at midnight.')}</p>
+  ${btn(T('知道了', 'Got it'), 'closeSheet')}`);
+ACT.about = () => openSheet(`<div style="text-align:center"><div style="font-size:30px">Hirono Keepsake.</div><p class="note">${T('版本 0.2（演示）', 'Version 0.2 (demo)')}</p>
+  <div style="width:170px;margin:10px auto 16px">${tv({ type:'sun', text:'bye.' }, 170)}</div></div>${btn(T('好', 'OK'), 'closeSheet')}`);
+ACT.logout = () => openSheet(`<div style="font-size:24px;margin-bottom:8px">${T('退出登录？', 'Log out?')}</div><p class="note" style="margin:0 0 18px">${T('小电视里正在放的内容不会消失。', 'What\'s on your TV stays there.')}</p>${btn(T('退出', 'Log out'), 'logoutGo')}${cancelBtn()}`);
+ACT.logoutGo = () => { closeSheet(); S = fresh(); resetTo([['welcome']]); };
+ACT.delAccount = () => openSheet(`<div style="font-size:24px;margin-bottom:8px">${T('删除账户', 'Delete account')}</div><p class="note" style="margin:0 0 18px">${T('账户和所有设备的配对都会被删除，没办法恢复。', 'Your account and all device pairings will be deleted. This can\'t be undone.')}</p>${btn(T('确认删除', 'Delete'), 'logoutGo')}${cancelBtn()}`);
+
+/* ---------- devices ---------- */
+SCREENS.devices = {
+  html(){
+    return bar(T('我的设备', 'My devices'), `<button class="ib" data-act="addDevice" aria-label="${T('添加设备', 'Add device')}">${I.plus}</button>`) + `
+    <div class="scroll">
+      ${S.devices.map((d, i) => `<button data-go="device" data-p='{"i":${i}}' style="display:flex;align-items:center;gap:16px;width:100%;padding:18px 0;text-align:left">
+        ${tv(d.showing, 96)}
+        <div style="flex:1"><div style="font-size:22px">${esc(d.name)}</div>
+          <div class="note">${statusLine(d)}</div>
+          ${i === S.active ? `<div class="note" style="color:#000">${scribble(12,'#000',30)} ${T('正在用', 'In use')}</div>` : ''}</div>${I.arrowR}</button>`).join('')}
+      <p class="note" style="margin-top:24px">${T('一个账户可以连好几台小电视，比如一台挂包上，一台送给家人。', 'One account can pair several TVs: one on your bag, one for your family.')}</p>
+    </div>`;
+  }
+};
+SCREENS.device = {
+  html(p){
+    const d = S.devices[p.i]; if (!d) return bar('') + '<div class="scroll"></div>';
+    const bat = Math.round(d.battery / 10);
+    const info = (k, v) => `<div class="row" style="padding:10px 0;font-size:19px"><span class="note" style="font-size:17px">${k}</span><span>${v}</span></div>`;
+    return bar(T('设备详情', 'Device')) + `
+    <div class="scroll">
+      <div style="margin:10px 0 20px">${tv(d.showing, 230)}</div>
+      <div class="lbl">${T('名字', 'Name')}</div>
+      <div data-sk="rect" data-r="10" data-seed="190"><input class="field" id="dvName" maxlength="16" value="${esc(d.name)}"></div>
+      <div style="margin-top:16px">
+        ${info(T('状态', 'Status'), d.online ? T('在身边', 'Nearby') : T('不在附近', 'Out of range'))}
+        ${info(T('电量', 'Battery'), `<span style="display:inline-flex;gap:2px;vertical-align:middle;margin-right:8px">${[...Array(10)].map((_, i) => `<i style="width:5px;height:12px;border-radius:1px;${i < bat ? 'background:#000' : 'border:1px solid #bbb'}"></i>`).join('')}</span>${d.battery}%`)}
+        ${info(T('正在放', 'Showing'), specLabel(d.showing))}
+        ${info(T('上次更新', 'Last update'), d.synced || T('还没有', 'Not yet'))}
+        ${info(T('固件', 'Firmware'), d.fw + (d.fw === '1.0.3' ? T('，已是最新', ', up to date') : ` <button data-act="fwUp" style="text-decoration:underline">${T('升级到 1.0.3', 'Update to 1.0.3')}</button>`))}
+      </div>
+      <div style="display:grid;gap:4px;margin-top:22px">
+        ${p.i !== S.active ? btn(T('用这一台', 'Use this one'), 'useDev') : ''}
+        <button class="btn" data-act="findDev">${T('让它的红灯闪一闪', 'Blink its red light')}</button>
+        <button class="btn" style="color:#8a8a86" data-act="unpair">${T('解除配对', 'Unpair')}</button>
+      </div>
+    </div>`;
+  },
+  mount(el, p){
+    el.querySelector('#dvName')?.addEventListener('change', e => { const v = e.target.value.trim(); if (v){ S.devices[p.i].name = v; toast(T('改好了', 'Renamed')); } });
+  }
+};
+ACT.useDev = () => { S.active = top_().params.i; backTo('home'); };
+ACT.findDev = () => { const d = S.devices[top_().params.i]; toast(d.online ? T('红灯会闪 10 秒', 'Blinking for 10 s') : T('它不在附近，找不到', 'It\'s out of range')); };
+ACT.fwUp = () => { const d = S.devices[top_().params.i]; if (!d.online) return toast(T('先让它靠近手机', 'Bring it close first')); toast(T('升级中…', 'Updating…')); setTimeout(() => { d.fw = '1.0.3'; refresh(); toast(T('升级好了', 'Updated')); }, 1500); };
+ACT.unpair = () => { const d = S.devices[top_().params.i]; openSheet(`<div style="font-size:24px;margin-bottom:8px">${T(`和「${esc(d.name)}」解除配对？`, `Unpair ${esc(d.name)}?`)}</div><p class="note" style="margin:0 0 18px">${T('之后要重新长按按钮配对才能再用。', 'You\'ll need to pair it again to use it.')}</p>${btn(T('解除', 'Unpair'), 'unpairGo')}${cancelBtn()}`); };
+ACT.unpairGo = () => {
+  const i = top_().params.i; S.devices.splice(i, 1); closeSheet();
+  if (!S.devices.length){ resetTo([['welcome'], ['pair']]); return; }
+  S.active = 0; backTo('devices'); toast(T('解除了', 'Unpaired'));
+};
+
+/* =========================================================
+   Language, boot, side panel
+   ========================================================= */
+function setLang(l){
+  LANG = l; document.documentElement.lang = l === 'en' ? 'en' : 'zh-CN';
+  $$('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+  refresh();
+}
+function jump(k){
+  closeSheet();
+  if (k === 'reset'){ S = fresh(); return resetTo([['welcome']]); }
+  if (k === 'welcome') return resetTo([['welcome']]);
+  if (k === 'pair') return resetTo([['welcome'], ['pair']]);
+  ensureDemo();
+  if (k === 'offline'){ S.active = 1; resetTo([['home'], ['album']]); if (!S.album.length) ACT.useSamples(); return setTimeout(ACT.syncAlbum, 200); }
+  if (S.active >= S.devices.length || !S.devices[S.active].online) S.active = 0;
+  if (k === 'home') return resetTo([['home']]);
+  if (k === 'sync'){ resetTo([['home'], ['calendar']]); return setTimeout(ACT.syncCal, 200); }
+  if (k === 'crop'){ const c = sampleCanvases()[1]; return resetTo([['home'], ['album'], ['crop', { src: c.toDataURL(), slot: null }]]); }
+  if (k === 'device') return resetTo([['home'], ['me'], ['devices'], ['device', { i: 0 }]]);
+  if (k === 'camera') return resetTo([['home'], ['album'], ['camera']]);
+  if (k === 'devices') return resetTo([['home'], ['me'], ['devices']]);
+  resetTo([['home'], [k]]);
+}
+$$('[data-jump]').forEach(b => b.addEventListener('click', () => jump(b.dataset.jump)));
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+/* fit the 390-wide layout to any real phone width */
+function fitPhone(){
+  const ph = $('.phone');
+  if (innerWidth > 600){ ph.style.width = ph.style.height = ph.style.transform = ''; return; }
+  const k = innerWidth / 390;
+  ph.style.width = '390px'; ph.style.height = (innerHeight / k) + 'px'; ph.style.transform = `scale(${k})`;
+}
+fitPhone(); addEventListener('resize', () => { fitPhone(); });
+const tickClock = () => { $('#clock').textContent = hhmm(new Date()); }; tickClock(); setInterval(tickClock, 15000);
+sketch(document.querySelector('.status'));
+resetTo([['welcome']]);
+document.fonts?.ready.then(() => { refresh(); sketch(document.querySelector('.status')); });
+</script>
+</body>
+</html>
