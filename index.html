@@ -42,7 +42,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .scroll.full{top:var(--st)}
 .scroll.has-foot{bottom:104px}
 .bar{position:absolute;top:var(--st);left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:5;background:var(--paper)}
-.bar .t{position:absolute;left:50%;transform:translateX(-50%);font-size:21px;white-space:nowrap}
+.bar .t{position:absolute;left:50%;transform:translateX(-50%);font-size:18.5px;white-space:nowrap}
 .ib{width:40px;height:40px;display:grid;place-items:center;position:relative}
 .ib svg{width:26px;height:26px}
 .foot{position:absolute;left:0;right:0;bottom:0;padding:14px 26px 30px;background:linear-gradient(transparent,var(--paper) 22%)}
@@ -52,20 +52,24 @@ button{background:none;border:0;padding:0;cursor:pointer}
 svg.skl{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 svg.skl path{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ico{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;font-size:22px;transition:transform .12s}
+.ico *,svg.skl path,.tv>svg *{vector-effect:non-scaling-stroke}
+.scr .ico *{vector-effect:none}
+.tv>svg path{stroke-width:1.7px}
+.tv>svg path.hl{stroke-width:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:60px;font-size:19.5px;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn>svg.ico{width:22px;height:22px;flex:none}
 .btn[disabled]{color:var(--pencil);pointer-events:none}
-.btn[disabled] svg.skl path{stroke:var(--faint)}
-.btn.sm{height:44px;width:auto;padding:0 22px;font-size:19px}
-.chip{height:38px;padding:0 16px;font-size:17px;display:inline-flex;align-items:center;gap:6px;color:var(--pencil)}
+.btn[disabled] svg.skl path{stroke:var(--ink)}
+.btn.sm{height:44px;width:auto;padding:0 22px;font-size:16.5px}
+.chip{height:38px;padding:0 16px;font-size:15px;display:inline-flex;align-items:center;gap:6px;color:var(--pencil)}
 .chip.on{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.note{font-size:15px;color:var(--pencil);line-height:1.6}
-.h{font-size:26px;margin:28px 0 12px;font-weight:400}
-.lbl{font-size:17px;color:var(--pencil);margin:22px 0 8px}
+.note{font-size:13px;color:var(--pencil);line-height:1.6}
+.h{font-size:23px;margin:28px 0 12px;font-weight:400}
+.lbl{font-size:15px;color:var(--pencil);margin:22px 0 8px}
 .dot{display:inline-block;vertical-align:middle}
-.field{width:100%;height:50px;border:0;background:transparent;padding:0 16px;font-size:19px;outline:none}
+.field{width:100%;height:50px;border:0;background:transparent;padding:0 16px;font-size:16.5px;outline:none}
 textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 .field::placeholder{color:#b5b5b0}
 .row{display:flex;align-items:center;justify-content:space-between}
@@ -82,25 +86,25 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 
 /* ---------- home ---------- */
 .feat{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px;margin-top:8px}
-.feat button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:19px}
+.feat button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:16.5px}
 .feat svg{width:54px;height:54px}
 .feat button:active svg{transform:rotate(-4deg) scale(.95)}
 .hist{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -26px;padding:4px 26px 6px}
 .hist::-webkit-scrollbar{display:none}
-.hist button{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:14px;color:var(--pencil)}
+.hist button{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--pencil)}
 
 /* ---------- album ---------- */
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.slot{aspect-ratio:1/1;position:relative;display:grid;place-items:center;font-size:13px;color:var(--pencil)}
+.slot{aspect-ratio:1/1;position:relative;display:grid;place-items:center;font-size:11.5px;color:var(--pencil)}
 .slot img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
-.slot .n{position:absolute;left:4px;top:1px;font-size:13px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.slot .n{position:absolute;left:4px;top:1px;font-size:11.5px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
 .slot svg.skl{z-index:2}
 .slot.empty svg.ico{width:22px;height:22px;stroke:var(--pencil)}
-.slot.cam svg.ico{width:40px;height:40px;stroke:#000;stroke-width:2}
+.slot.cam svg.ico{width:40px;height:40px;stroke:#000}
 .slot.full{cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .15s}
 .slot.full.lift{transform:scale(1.12) rotate(-4deg);z-index:5;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
-.slot .del{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid #000;display:grid;place-items:center;z-index:3;cursor:pointer}
-.slot .del svg{width:14px;height:14px;stroke-width:2.4}
+.slot .del{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#fff;border:1.7px solid #000;display:grid;place-items:center;z-index:3;cursor:pointer}
+.slot .del svg{width:14px;height:14px}
 .slot .del::after{content:'';position:absolute;inset:-8px}
 
 /* ---------- crop / stickers / camera ---------- */
@@ -121,7 +125,7 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 /* ---------- calendar ---------- */
 .stick{position:sticky;top:0;background:var(--paper);z-index:3;padding:4px 0 10px}
 .styles{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
-.styles button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:17px;padding:8px 6px 6px}
+.styles button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;padding:8px 6px 6px}
 
 /* ---------- sheet & toast ---------- */
 #sheet{position:absolute;inset:0;z-index:60;pointer-events:none}
@@ -130,7 +134,7 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 #sheet.open{pointer-events:auto}
 #sheet.open .bd{background:rgba(255,255,255,.72)}
 #sheet.open .pn{transform:none}
-#toast{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-16px);opacity:0;z-index:70;background:var(--paper);padding:12px 22px;font-size:18px;white-space:nowrap;transition:.25s;pointer-events:none}
+#toast{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,-16px);opacity:0;z-index:70;background:var(--paper);padding:12px 22px;font-size:16px;white-space:nowrap;transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- motion ---------- */
@@ -305,10 +309,10 @@ function scribble(size, color = '#000', seed = 3){
     const side = i % 2 ? 1 : -1;
     pts.push([size / 2 + side * half * (.85 + R() * .15) - .6 + y * .25, size / 2 + y]);
   }
-  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,r,r,seed,.04,.15)}" fill="none" stroke="${color}" stroke-width="1.5"/><path d="${smooth(pts)}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,r,r,seed,.04,.15)}" fill="none" stroke="${color}" stroke-width="1.7"/><path d="${smooth(pts)}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 function ring(size, seed = 4, color = '#000'){
-  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,size/2-2,size/2-2,seed,.05,.2)}" fill="none" stroke="${color}" stroke-width="1.5"/></svg>`;
+  return `<svg class="dot" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${roughEllipse(size/2,size/2,size/2-2,size/2-2,seed,.05,.2)}" fill="none" stroke="${color}" stroke-width="1.7"/></svg>`;
 }
 
 /* attach hand-drawn outlines to anything with data-sk */
@@ -374,7 +378,7 @@ function tvSVG(){
     <path d="${p[0]}" fill="#fff"/>${p.slice(1).map(d=>`<path d="${d}"/>`).join('')}
     ${dots}${btn}
     <text x="160" y="305" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#000" stroke="none">HIRONO</text>
-    <path d="M297 70c4 40 4 110 .5 160" stroke-width="1.2" opacity=".5"/>
+    <path class="hl" d="M297 70c4 40 4 110 .5 160" opacity=".5"/>
   </svg>`;
   return TVSVG;
 }
@@ -752,9 +756,9 @@ const cancelBtn = () => `<button class="btn" data-act="closeSheet" style="color:
 /* ---------- welcome ---------- */
 SCREENS.welcome = { html: () => `
   <div class="scroll full" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px">
-    <div style="font-size:29px">Hirono Keepsake.</div>
+    <div style="font-size:25.5px">Hirono Keepsake.</div>
     <div style="margin:40px 0 28px">${tv({ type:'sun', text:'hello.' }, 270)}</div>
-    <p style="font-family:var(--kai);font-size:22px;line-height:1.7;margin:0;text-align:center">${T('把喜欢的照片和日子，<br>放进口袋里的小电视。', 'Your favourite photos and days,<br>in a little pocket TV.')}</p>
+    <p style="font-family:var(--kai);font-size:19.5px;line-height:1.7;margin:0;text-align:center">${T('把喜欢的照片和日子<br>放进口袋', 'Your favourite photos and days<br>in your pocket')}</p>
     <div style="flex:1;min-height:20px"></div>
     <div style="width:100%">${btn(T('开始', 'Start'), 'start')}</div>
     <p class="note" style="text-align:center;margin:12px 0 0">${T('继续即表示同意《用户协议》和《隐私政策》', 'By continuing you agree to the Terms and Privacy Policy')}</p>
@@ -768,8 +772,8 @@ SCREENS.pair = {
     if (st === 'guide') return bar(title) + `
       <div class="scroll has-foot">
         <div style="margin:24px 0 24px">${tv({ type:'sun', text:'...' }, 200)}</div>
-        <div style="font-size:24px;margin-bottom:16px">${T('先叫醒它', 'Wake it up first')}</div>
-        <div style="font-family:var(--kai);font-size:19px;line-height:2">
+        <div style="font-size:21px;margin-bottom:16px">${T('先叫醒它', 'Wake it up first')}</div>
+        <div style="font-family:var(--kai);font-size:16.5px;line-height:2">
           <div>1　${T('长按小设备背面按钮 3 秒', 'Hold the button on the back of the device for 3 s')}</div>
           <div>2　${T('看到红灯一闪一闪，就可以了', 'When the red light blinks, you\'re set')} <span class="blink" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#c23a2e;vertical-align:middle"></span></div>
         </div>
@@ -779,7 +783,7 @@ SCREENS.pair = {
       <div class="scroll">
         <div class="radar">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}
           <div style="position:absolute;inset:0;display:grid;place-items:center">${I.bt.replace('class="ico"','class="ico" style="width:44px;height:44px"')}</div></div>
-        <p style="text-align:center;font-size:22px;margin:30px 0 6px">${T('正在找附近的小电视…', 'Looking for your TV…')}</p>
+        <p style="text-align:center;font-size:19.5px;margin:30px 0 6px">${T('正在找附近的小电视…', 'Looking for your TV…')}</p>
         <p class="note" style="text-align:center;margin:0">${T('让它离手机近一点', 'Keep it close to your phone')}</p>
       </div>`;
     if (st === 'found') return bar(title) + `
@@ -787,7 +791,7 @@ SCREENS.pair = {
         <div class="h" style="margin-top:20px">${T('找到了 1 台', 'Found 1 device')}</div>
         <button data-act="pairStage" data-v="conn" data-sk="rect" data-seed="61" data-r="14" style="display:flex;align-items:center;gap:16px;width:100%;padding:16px;text-align:left">
           ${tv({ type:'sun', text:'...' }, 80)}
-          <div style="flex:1"><div style="font-size:20px">Hirono Keepsake</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
+          <div style="flex:1"><div style="font-size:17.5px">Hirono Keepsake</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
         </button>
         <p class="note" style="margin-top:22px">${T('没找到？确认红灯在闪，然后', 'Not there? Check the red light is blinking, then')} <button data-act="pairStage" data-v="scan" style="text-decoration:underline;color:#000">${T('再找一次', 'search again')}</button></p>
       </div>`;
@@ -798,7 +802,7 @@ SCREENS.pair = {
           <svg width="90" height="20" viewBox="0 0 90 20" class="ico"><path d="M4 10c14-3 26 3 40 0s28-3 42 0" stroke-dasharray="6 7"><animate attributeName="stroke-dashoffset" from="26" to="0" dur=".8s" repeatCount="indefinite"/></path></svg>
           ${tv({ type:'sun', text:'...' }, 140)}
         </div>
-        <p style="font-size:22px;margin:0 0 6px">${T('正在连接…', 'Connecting…')}</p>
+        <p style="font-size:19.5px;margin:0 0 6px">${T('正在连接…', 'Connecting…')}</p>
         <p class="note" style="margin:0">${T('别让它离开手机太远', 'Keep it nearby')}</p>
       </div>`;
     return bar(title, '', true) + `
@@ -830,10 +834,10 @@ SCREENS.home = {
   html(){
     const d = dev(), sp = d.showing;
     const feats = [['album', T('相册', 'Album'), FI.album], ['calendar', T('日历', 'Calendar'), FI.cal], ['location', T('位置', 'Location'), FI.loc]];
-    return `<div class="bar"><span style="font-size:25px">Hirono Keepsake.</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${scribble(22,'#000',6)}</button></div>
+    return `<div class="bar"><span style="font-size:22px">Hirono Keepsake.</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${scribble(22,'#000',6)}</button></div>
     <div class="scroll">
       <div style="margin:12px 0 0">${tv(sp, 290)}</div>
-      <button data-act="pickDevice" style="display:flex;align-items:center;gap:6px;margin:16px auto 0;font-size:25px">${esc(d.name)} ${I.down}</button>
+      <button data-act="pickDevice" style="display:flex;align-items:center;gap:6px;margin:16px auto 0;font-size:22px">${esc(d.name)} ${I.down}</button>
       <div class="note" style="text-align:center">${statusLine(d)}</div>
       <div class="feat" style="margin-top:26px">${feats.map(([k, l, ic]) => `<button data-go="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
       <p class="note" style="text-align:center;margin-top:44px">${T('一张照片，一个日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a day, worn close.<br>Hirono Keepsake remembers for you.')}</p>
@@ -841,16 +845,16 @@ SCREENS.home = {
   }
 };
 ACT.pickDevice = () => openSheet(`
-  <div style="font-size:24px;margin-bottom:12px">${T('切换设备', 'Switch device')}</div>
+  <div style="font-size:21px;margin-bottom:12px">${T('切换设备', 'Switch device')}</div>
   ${S.devices.map((d, i) => `<button data-act="setDevice" data-i="${i}" style="display:flex;align-items:center;gap:14px;width:100%;padding:12px 0;text-align:left">
     ${i === S.active ? scribble(20,'#000',i+2) : ring(20, i+2)}
-    <div style="flex:1"><div style="font-size:21px">${esc(d.name)}</div><div class="note">${statusLine(d)}</div></div></button>`).join('')}
+    <div style="flex:1"><div style="font-size:18.5px">${esc(d.name)}</div><div class="note">${statusLine(d)}</div></div></button>`).join('')}
   <div style="margin-top:14px">${btn(T('添加一台', 'Add another'), 'addDevice')}</div>`);
 ACT.setDevice = a => { S.active = +a.dataset.i; closeSheet(); refresh(); };
 ACT.addDevice = () => { closeSheet(); go('pair', { from: top_().name }); };
 ACT.replay = a => {
   const h = S.history[+a.dataset.i];
-  openSheet(`<div style="font-size:24px;margin-bottom:16px">${specLabel(h.spec)}</div>
+  openSheet(`<div style="font-size:21px;margin-bottom:16px">${specLabel(h.spec)}</div>
     <div style="display:flex;justify-content:center;margin-bottom:10px">${scr(h.spec, 230)}</div>
     <p class="note">${T(`${h.t} 放到了「${esc(h.dev)}」`, `Sent to ${esc(h.dev)} at ${h.t}`)}</p>
     ${btn(T('再放一次', 'Show again'), 'replayGo', `data-i="${a.dataset.i}"`)}`);
@@ -861,7 +865,7 @@ ACT.replayGo = a => { const h = S.history[+a.dataset.i]; closeSheet(); setTimeou
 SCREENS.album = {
   html(p, entry){
     const n = S.album.length, sel = Math.min(entry.sel || 0, Math.max(0, n - 1));
-    return bar(T('相册', 'Album'), `<span class="ib mono-num" style="font-size:20px;width:auto">${n}/12</span>`) + `
+    return bar(T('相册', 'Album'), `<span class="ib mono-num" style="font-size:17.5px;width:auto">${n}/12</span>`) + `
     <div class="scroll has-foot">
       <div style="padding:4px 0 0;margin-bottom:50px">${tv(n ? { type:'album', items:S.album, i:sel } : null, 200)}</div>
       <div class="slots" id="slots">${slotsHTML(sel)}</div>
@@ -907,12 +911,12 @@ SCREENS.album = {
   }
 };
 function slotsHTML(sel, dragI = -1){
-  return [...Array(12)].map((_, i) => {
+  const cam = `<button class="slot empty cam" data-go="camera" data-sk="rect" data-r="6" data-seed="99" data-j="1" aria-label="${T('拍照', 'Take a photo')}">${FI.camera}</button>`;
+  return cam + [...Array(12)].map((_, i) => {
     const it = S.album[i];
     if (it) return `<div class="slot full ${i === dragI ? 'lift' : ''}" role="button" tabindex="0" data-act="slot" data-i="${i}" ${i === sel ? `data-sk="rect" data-r="5" data-seed="${90+i}" style="padding:3px"` : ''}>
       <img src="${S.inkView ? it.ink : it.src}" draggable="false" alt="${T('第' + (i+1) + '张', 'Photo ' + (i+1))}"><span class="n">${i+1}</span>
       <span class="del" role="button" data-act="delSlot" data-i="${i}" aria-label="${T('删掉这张', 'Delete')}">${I.close}</span></div>`;
-    if (i === S.album.length) return `<button class="slot empty cam" data-go="camera" data-sk="rect" data-r="6" data-seed="${100+i}" data-j="1" aria-label="${T('拍照', 'Take a photo')}">${FI.camera}</button>`;
     return `<button class="slot empty" data-act="add" data-sk="rect" data-r="6" data-seed="${100+i}" data-j="1" aria-label="${T('添加照片', 'Add photo')}">${I.plus}</button>`;
   }).join('');
 }
@@ -922,12 +926,7 @@ ACT.slot = a => {
   if (e.dragged) return;
   if ((e.sel || 0) !== i){ e.sel = i; return draw(e); }
   const it = S.album[i];
-  openSheet(`<div style="font-size:24px;margin-bottom:14px">${T(`第 ${i+1} 张`, `Photo ${i+1}`)}</div>
-    <div style="display:flex;justify-content:center;margin-bottom:16px">${scr({ type:'photo', src:it.src, ink:it.ink }, 220)}</div>
-    <div style="display:grid;gap:6px">
-      ${btn(T('重新调整', 'Edit again'), 'reCrop', `data-i="${i}"`)}
-      <button class="btn" style="color:#8a8a86" data-act="delPhoto" data-i="${i}">${I.trash} ${T('删掉这张', 'Delete')}</button>
-    </div>`);
+  go('crop', { src: it.orig, slot: i, edit: it.edit });
 };
 ACT.reCrop = a => { const i = +a.dataset.i, it = S.album[i]; closeSheet(); go('crop', { src: it.orig, slot: i, edit: it.edit }); };
 const delAt = i => { const e = top_(); S.album.splice(i, 1); if ((e.sel || 0) >= i && e.sel) e.sel--; refresh(); toast(T('删掉了', 'Deleted')); };
@@ -975,8 +974,8 @@ SCREENS.crop = {
       if (st.ink) dither(x, 400, 400);
       const k = st.stk[st.sel];
       if (k){
-        x.save(); x.translate(k.x, k.y); x.rotate(k.r); x.setLineDash([8, 6]); x.lineWidth = 2.5; x.strokeStyle = '#000'; x.strokeRect(-k.s / 2 - 8, -k.s / 2 - 8, k.s + 16, k.s + 16); x.restore();
-        x.lineWidth = 2.5; x.lineCap = 'round'; x.strokeStyle = '#000';
+        x.save(); x.translate(k.x, k.y); x.rotate(k.r); x.setLineDash([8, 6]); x.lineWidth = 2.1; x.strokeStyle = '#000'; x.strokeRect(-k.s / 2 - 8, -k.s / 2 - 8, k.s + 16, k.s + 16); x.restore();
+        x.lineWidth = 2.1; x.lineCap = 'round'; x.strokeStyle = '#000';
         for (const [n, [sx, sy]] of Object.entries(HANDLES)){
           const [hx, hy] = corner(k, sx, sy);
           x.save(); x.translate(hx, hy); x.beginPath(); x.arc(0, 0, 15, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.stroke(); x.beginPath();
@@ -1084,9 +1083,9 @@ SCREENS.camera = {
         </div></div>
       <p class="note" id="camMsg" style="text-align:center;margin:10px 0 0;min-height:24px">${T('方框里拍到的，就是小电视上的样子', 'What\'s in the square is what the TV shows')}</p>
       <div style="display:flex;align-items:center;justify-content:space-around;margin-top:26px">
-        <button data-act="camPick" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;width:76px">${FI.album.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('手机相册', 'Library')}</button>
+        <button data-act="camPick" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;width:76px">${FI.album.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('手机相册', 'Library')}</button>
         <button data-act="shoot" class="shut" aria-label="${T('拍照', 'Take photo')}">${ring(84, 33)}<span style="position:absolute;inset:0;display:grid;place-items:center">${scribble(58, '#000', 34)}</span></button>
-        <button data-act="camFlip" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;width:76px">${I.camflip.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('换镜头', 'Flip')}</button>
+        <button data-act="camFlip" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;width:76px">${I.camflip.replace('class="ico"','class="ico" style="width:40px;height:40px"')}${T('换镜头', 'Flip')}</button>
       </div>
     </div>`;
   },
@@ -1129,7 +1128,7 @@ ACT.shoot = () => {
 /* ---------- location ---------- */
 function locMap(o){
   const hx = 140, hy = 168, px = 212, py = 108;
-  const L = 'fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const L = 'fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
   return { svg:`<svg viewBox="0 0 326 288" width="326" height="288" style="display:block" ${L}>
     <path d="M-4 70C80 66 200 74 330 64" stroke-width="9" stroke="#e9e9e5"/><path d="M-4 70C80 66 200 74 330 64" stroke-width="1.3" stroke="#bdbdb8"/>
     <path d="M-4 214C90 220 220 206 330 212" stroke-width="9" stroke="#e9e9e5"/><path d="M-4 214C90 220 220 206 330 212" stroke-width="1.3" stroke="#bdbdb8"/>
@@ -1140,7 +1139,7 @@ function locMap(o){
     <path d="M276 252l4-6 4 6M292 256l4-7 4 7" stroke="#9a9a95" stroke-width="1.3"/>
     <path d="M14 14h52v38H14z" stroke="#9a9a95" stroke-width="1.5"/><path d="M22 24h10M22 32h18M22 40h8" stroke="#9a9a95" stroke-width="1.2"/>
     <path d="M${hx-12} ${hy+11}v-13h24v13zM${hx-16} ${hy}l16-14 16 14" fill="#fff"/><path d="M${hx-3} ${hy+11}v-7h6v7"/>
-    <path d="M${px} ${py+40}c-3-8-20-22-20-38a20 20 0 0 1 40 0c0 16-17 30-20 38z" fill="#fff" stroke-width="2.4"/>
+    <path d="M${px} ${py+40}c-3-8-20-22-20-38a20 20 0 0 1 40 0c0 16-17 30-20 38z" fill="#fff" stroke-width="1.7"/>
     <circle cx="${px}" cy="${py+2}" r="7" fill="#c23a2e" stroke="none"/>
     <path d="M${px-6} ${py+44}c4 2 8 2 12 0" stroke-width="1.5"/>
   </svg>` };
@@ -1151,7 +1150,7 @@ SCREENS.location = {
     return bar(T('位置', 'Location')) + `
     <div class="scroll">
       <div data-sk="rect" data-r="8" data-seed="210" style="padding:6px;width:338px;margin:6px auto 0"><div style="border-radius:4px;overflow:hidden">${m.svg}</div></div>
-      <div style="font-size:25px;margin-top:14px">${esc(d.name)}</div>
+      <div style="font-size:22px;margin-top:14px">${esc(d.name)}</div>
       <div class="note">${T('幸福路 18 号附近，离家 320 米', 'Near 18 Xingfu Rd, 320 m from home')}，${o.t || T('2 分钟前', '2 min ago')}</div>
       <div class="tools" style="margin-top:12px">
         <button class="chip" data-act="locRefresh">${T('刷新位置', 'Refresh')}</button>
@@ -1180,7 +1179,7 @@ SCREENS.calendar = {
       <div class="lbl">${T('一周从哪天开始', 'Week starts on')}</div>
       ${chips([[1, T('周一', 'Monday')], [0, T('周日', 'Sunday')]], o.weekStart, 'calWS')}
       <div class="lbl">${T('写一句给这些日子的话', 'A line for these days')}</div>
-      <div data-sk="rect" data-r="10" data-seed="130" style="position:relative"><input class="field" id="calLine" maxlength="${T(16, 28)}" placeholder="${T('比如：慢慢来，比较快', 'e.g. Slow is fast')}" value="${esc(o.line)}" style="padding-right:64px"><span id="calCnt" class="mono-num" style="position:absolute;right:14px;bottom:6px;font-size:14px;color:var(--pencil)">${[...o.line].length}/${T(16, 28)}</span></div>
+      <div data-sk="rect" data-r="10" data-seed="130" style="position:relative"><input class="field" id="calLine" maxlength="${T(16, 28)}" placeholder="${T('比如：慢慢来，比较快', 'e.g. Slow is fast')}" value="${esc(o.line)}" style="padding-right:64px"><span id="calCnt" class="mono-num" style="position:absolute;right:14px;bottom:6px;font-size:12.5px;color:var(--pencil)">${[...o.line].length}/${T(16, 28)}</span></div>
     </div>
     <div class="foot">${btn(sendLabel(), 'syncCal')}</div>`;
   },
@@ -1203,15 +1202,15 @@ function openSync(spec){
   const render = () => {
     let h = '';
     if (stage === 'offline') h = `
-      <div style="font-size:24px;margin-bottom:6px">${T(`「${nm}」不在附近`, `${nm} is out of range`)}</div>
+      <div style="font-size:21px;margin-bottom:6px">${T(`「${nm}」不在附近`, `${nm} is out of range`)}</div>
       <p class="note" style="margin:0 0 18px">${T('让它靠近手机，按一下背面的按钮，再试一次。', 'Bring it close, press the button on the back, then try again.')}</p>
       <div style="display:flex;justify-content:center;margin-bottom:16px;opacity:.5">${tv(d.showing, 150)}</div>
       ${btn(T('再试一次', 'Try again'), 'syncRetry')}
       <button class="btn" style="color:#8a8a86" data-act="syncSwitch">${T('换一台设备', 'Use another device')}</button>`;
-    if (stage === 'finding') h = `<div style="font-size:24px;margin:10px 0 18px">${T(`正在找「${nm}」…`, `Looking for ${nm}…`)}</div>
+    if (stage === 'finding') h = `<div style="font-size:21px;margin:10px 0 18px">${T(`正在找「${nm}」…`, `Looking for ${nm}…`)}</div>
       <div class="radar" style="width:120px;height:120px;margin:10px auto 20px">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}</div>`;
     if (stage === 'wake') h = `
-      <div style="font-size:24px;margin-bottom:6px">${T('按一下小电视背面的按钮', 'Press the button on the back')}</div>
+      <div style="font-size:21px;margin-bottom:6px">${T('按一下小电视背面的按钮', 'Press the button on the back')}</div>
       <p class="note" style="margin:0 0 14px">${T('墨水屏平时在睡觉，按一下它才会醒来接收。', 'The screen sleeps to save power. A press wakes it up to receive.')}</p>
       <div style="display:flex;justify-content:center;margin:6px 0 20px">
         <div data-sk="rect" data-r="22" data-seed="160" style="width:160px;height:160px;display:grid;place-items:center">
@@ -1221,14 +1220,14 @@ function openSync(spec){
       ${btn(T('按好了', 'Done, it\'s awake'), 'syncSend')}`;
     if (stage === 'send' || stage === 'refresh'){
       const n = spec.type === 'album' ? spec.items.length : 1;
-      h = `<div style="font-size:24px;margin-bottom:12px">${stage === 'send' ? T(`正在传给「${nm}」`, `Sending to ${nm}`) : T('小电视正在换画面', 'The screen is refreshing')}</div>
+      h = `<div style="font-size:21px;margin-bottom:12px">${stage === 'send' ? T(`正在传给「${nm}」`, `Sending to ${nm}`) : T('小电视正在换画面', 'The screen is refreshing')}</div>
       <div style="display:flex;justify-content:center">${scr(spec, 200)}</div>
       <div class="prog" data-sk="rect" data-r="8" data-seed="170"><i id="pg"></i></div>
       <p class="note" id="pgT" style="margin:0">${stage === 'send' ? (n > 1 ? T(`第 1 / ${n} 张`, `Photo 1 of ${n}`) : T('传输中', 'Sending')) : T('墨水屏换画面要十几秒，闪几下是正常的', 'E-ink takes 10–20 s and flickers a few times. That\'s normal.')}</p>`;
     }
     if (stage === 'done') h = `
-      <div style="display:flex;justify-content:center;margin:6px 0 4px"><svg class="drawn ico" width="76" height="66" viewBox="0 0 76 66" style="stroke-width:3"><path d="M10 36c7 6 13 12 19 20 11-17 23-32 38-46"/></svg></div>
-      <div style="font-size:26px;text-align:center">${T('放好了', 'Sent')}</div>
+      <div style="display:flex;justify-content:center;margin:6px 0 4px"><svg class="drawn ico" width="76" height="66" viewBox="0 0 76 66"><path d="M10 36c7 6 13 12 19 20 11-17 23-32 38-46"/></svg></div>
+      <div style="font-size:23px;text-align:center">${T('放好了', 'Sent')}</div>
       <p class="note" style="text-align:center;margin:4px 0 18px">${T(`「${nm}」现在显示：`, `${nm} is now showing: `)}${specLabel(spec)}</p>
       ${btn(T('回首页', 'Back to home'), 'syncDone')}`;
     pn.innerHTML = h; sketch(pn); sketchSelf(pn);
@@ -1261,12 +1260,12 @@ function openSync(spec){
 /* ---------- me ---------- */
 SCREENS.me = {
   html(){
-    const line = (label, act, right = '', go) => `<button ${go ? `data-go="${go}"` : `data-act="${act}"`} class="row" style="width:100%;padding:13px 0;font-size:23px;text-align:left"><span>${label}</span><span class="note" style="font-size:17px">${right}</span></button>`;
+    const line = (label, act, right = '', go) => `<button ${go ? `data-go="${go}"` : `data-act="${act}"`} class="row" style="width:100%;padding:13px 0;font-size:20px;text-align:left"><span>${label}</span><span class="note" style="font-size:15px">${right}</span></button>`;
     return bar('', '') + `
     <div class="scroll">
       <div style="display:flex;align-items:center;gap:18px;margin:16px 0 34px">
         <div style="position:relative;width:70px;height:70px">${ring(70, 21)}<svg viewBox="0 0 70 70" width="70" height="70" class="ico" style="position:absolute;inset:0"><path d="M26 30c.3-1.6.2-3.1 0-4.5M44 30c.2-1.6.2-3 0-4.4M25 42c6 5.6 14 5.6 20-.5"/></svg></div>
-        <div><button data-act="rename" style="font-size:30px">${esc(S.user.name)}</button><div class="note">${T('点名字可以改', 'Tap your name to change it')}</div></div>
+        <div><button data-act="rename" style="font-size:26.5px">${esc(S.user.name)}</button><div class="note">${T('点名字可以改', 'Tap your name to change it')}</div></div>
       </div>
       ${line(T('我的设备', 'My devices'), null, T(S.devices.length + ' 台', S.devices.length), 'devices')}
       ${line(T('语言', 'Language'), 'lang', T('简体中文', 'English'))}
@@ -1275,31 +1274,31 @@ SCREENS.me = {
       ${line(T('关于 hirono keepsake', 'About hirono keepsake'), 'about')}
       <div style="height:30px"></div>
       ${line(T('退出登录', 'Log out'), 'logout')}
-      <button data-act="delAccount" class="note" style="padding:10px 0;font-size:15px">${T('删除账户', 'Delete account')}</button>
+      <button data-act="delAccount" class="note" style="padding:10px 0;font-size:13px">${T('删除账户', 'Delete account')}</button>
     </div>`;
   }
 };
 ACT.meInk = () => { S.inkView = !S.inkView; refresh(); };
-ACT.lang = () => openSheet(`<div style="font-size:24px;margin-bottom:10px">${T('语言', 'Language')}</div>
-  ${[['zh', '简体中文'], ['en', 'English']].map(([k, l]) => `<button data-act="setLang" data-v="${k}" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;font-size:22px;text-align:left">${LANG === k ? scribble(20, '#000', 7) : ring(20, 8)} ${l}</button>`).join('')}`);
+ACT.lang = () => openSheet(`<div style="font-size:21px;margin-bottom:10px">${T('语言', 'Language')}</div>
+  ${[['zh', '简体中文'], ['en', 'English']].map(([k, l]) => `<button data-act="setLang" data-v="${k}" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;font-size:19.5px;text-align:left">${LANG === k ? scribble(20, '#000', 7) : ring(20, 8)} ${l}</button>`).join('')}`);
 ACT.setLang = a => { closeSheet(); setLang(a.dataset.v); };
 ACT.feedback = () => toast(T('谢谢，会认真看的', 'Thanks, we read every one'));
-ACT.rename = () => openSheet(`<div style="font-size:24px;margin-bottom:14px">${T('你想被怎么称呼', 'What should we call you?')}</div>
+ACT.rename = () => openSheet(`<div style="font-size:21px;margin-bottom:14px">${T('你想被怎么称呼', 'What should we call you?')}</div>
   <div data-sk="rect" data-r="10" data-seed="180"><input class="field" id="uName" maxlength="16" value="${esc(S.user.name)}"></div>
   <div style="margin-top:16px">${btn(T('保存', 'Save'), 'renameGo')}</div>`);
 ACT.renameGo = () => { S.user.name = $('#uName').value.trim() || S.user.name; closeSheet(); refresh(); toast(T('保存了', 'Saved')); };
-ACT.guide = () => openSheet(`<div style="font-size:24px;margin-bottom:12px">${T('怎么用', 'How it works')}</div>
-  <div style="font-family:var(--kai);font-size:18px;line-height:1.9">
+ACT.guide = () => openSheet(`<div style="font-size:21px;margin-bottom:12px">${T('怎么用', 'How it works')}</div>
+  <div style="font-family:var(--kai);font-size:16px;line-height:1.9">
   <div>1　${T('在首页挑一种：相册、相机、日历', 'Pick Album, Camera or Calendar on the home screen')}</div>
   <div>2　${T('做好后点「放到小电视上」', 'Tap “Send to …” when it\'s ready')}</div>
   <div>3　${T('按一下小电视背面的按钮，等它换画面', 'Press the button on the back and wait for the screen to change')}</div></div>
   <p class="note">${T('相册最多 12 张，连按两下背面的按钮换下一张。日历每天零点自己翻页。', 'The album holds up to 12 photos. Double-press the back button for the next one. The calendar turns the page at midnight.')}</p>
   ${btn(T('知道了', 'Got it'), 'closeSheet')}`);
-ACT.about = () => openSheet(`<div style="text-align:center"><div style="font-size:30px">Hirono Keepsake.</div><p class="note">${T('版本 0.2（演示）', 'Version 0.2 (demo)')}</p>
+ACT.about = () => openSheet(`<div style="text-align:center"><div style="font-size:26.5px">Hirono Keepsake.</div><p class="note">${T('版本 0.2（演示）', 'Version 0.2 (demo)')}</p>
   <div style="width:170px;margin:10px auto 16px">${tv({ type:'sun', text:'bye.' }, 170)}</div></div>${btn(T('好', 'OK'), 'closeSheet')}`);
-ACT.logout = () => openSheet(`<div style="font-size:24px;margin-bottom:8px">${T('退出登录？', 'Log out?')}</div><p class="note" style="margin:0 0 18px">${T('小电视里正在放的内容不会消失。', 'What\'s on your TV stays there.')}</p>${btn(T('退出', 'Log out'), 'logoutGo')}${cancelBtn()}`);
+ACT.logout = () => openSheet(`<div style="font-size:21px;margin-bottom:8px">${T('退出登录？', 'Log out?')}</div><p class="note" style="margin:0 0 18px">${T('小电视里正在放的内容不会消失。', 'What\'s on your TV stays there.')}</p>${btn(T('退出', 'Log out'), 'logoutGo')}${cancelBtn()}`);
 ACT.logoutGo = () => { closeSheet(); S = fresh(); resetTo([['welcome']]); };
-ACT.delAccount = () => openSheet(`<div style="font-size:24px;margin-bottom:8px">${T('删除账户', 'Delete account')}</div><p class="note" style="margin:0 0 18px">${T('账户和所有设备的配对都会被删除，没办法恢复。', 'Your account and all device pairings will be deleted. This can\'t be undone.')}</p>${btn(T('确认删除', 'Delete'), 'logoutGo')}${cancelBtn()}`);
+ACT.delAccount = () => openSheet(`<div style="font-size:21px;margin-bottom:8px">${T('删除账户', 'Delete account')}</div><p class="note" style="margin:0 0 18px">${T('账户和所有设备的配对都会被删除，没办法恢复。', 'Your account and all device pairings will be deleted. This can\'t be undone.')}</p>${btn(T('确认删除', 'Delete'), 'logoutGo')}${cancelBtn()}`);
 
 /* ---------- devices ---------- */
 SCREENS.devices = {
@@ -1308,7 +1307,7 @@ SCREENS.devices = {
     <div class="scroll">
       ${S.devices.map((d, i) => `<button data-go="device" data-p='{"i":${i}}' style="display:flex;align-items:center;gap:16px;width:100%;padding:18px 0;text-align:left">
         ${tv(d.showing, 96)}
-        <div style="flex:1"><div style="font-size:22px">${esc(d.name)}</div>
+        <div style="flex:1"><div style="font-size:19.5px">${esc(d.name)}</div>
           <div class="note">${statusLine(d)}</div>
           ${i === S.active ? `<div class="note" style="color:#000">${scribble(12,'#000',30)} ${T('正在用', 'In use')}</div>` : ''}</div>${I.arrowR}</button>`).join('')}
       <p class="note" style="margin-top:24px">${T('一个账户可以连好几台小电视，比如一台挂包上，一台送给家人。', 'One account can pair several TVs: one on your bag, one for your family.')}</p>
@@ -1319,7 +1318,7 @@ SCREENS.device = {
   html(p){
     const d = S.devices[p.i]; if (!d) return bar('') + '<div class="scroll"></div>';
     const bat = Math.round(d.battery / 10);
-    const info = (k, v) => `<div class="row" style="padding:10px 0;font-size:19px"><span class="note" style="font-size:17px">${k}</span><span>${v}</span></div>`;
+    const info = (k, v) => `<div class="row" style="padding:10px 0;font-size:16.5px"><span class="note" style="font-size:15px">${k}</span><span>${v}</span></div>`;
     return bar(T('设备详情', 'Device')) + `
     <div class="scroll">
       <div style="margin:10px 0 20px">${tv(d.showing, 230)}</div>
@@ -1346,7 +1345,7 @@ SCREENS.device = {
 ACT.useDev = () => { S.active = top_().params.i; backTo('home'); };
 ACT.findDev = () => { const d = S.devices[top_().params.i]; toast(d.online ? T('红灯会闪 10 秒', 'Blinking for 10 s') : T('它不在附近，找不到', 'It\'s out of range')); };
 ACT.fwUp = () => { const d = S.devices[top_().params.i]; if (!d.online) return toast(T('先让它靠近手机', 'Bring it close first')); toast(T('升级中…', 'Updating…')); setTimeout(() => { d.fw = '1.0.3'; refresh(); toast(T('升级好了', 'Updated')); }, 1500); };
-ACT.unpair = () => { const d = S.devices[top_().params.i]; openSheet(`<div style="font-size:24px;margin-bottom:8px">${T(`和「${esc(d.name)}」解除配对？`, `Unpair ${esc(d.name)}?`)}</div><p class="note" style="margin:0 0 18px">${T('之后要重新长按按钮配对才能再用。', 'You\'ll need to pair it again to use it.')}</p>${btn(T('解除', 'Unpair'), 'unpairGo')}${cancelBtn()}`); };
+ACT.unpair = () => { const d = S.devices[top_().params.i]; openSheet(`<div style="font-size:21px;margin-bottom:8px">${T(`和「${esc(d.name)}」解除配对？`, `Unpair ${esc(d.name)}?`)}</div><p class="note" style="margin:0 0 18px">${T('之后要重新长按按钮配对才能再用。', 'You\'ll need to pair it again to use it.')}</p>${btn(T('解除', 'Unpair'), 'unpairGo')}${cancelBtn()}`); };
 ACT.unpairGo = () => {
   const i = top_().params.i; S.devices.splice(i, 1); closeSheet();
   if (!S.devices.length){ resetTo([['welcome'], ['pair']]); return; }
