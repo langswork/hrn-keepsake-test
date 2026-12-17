@@ -851,7 +851,7 @@ const cancelBtn = () => `<button class="btn" data-act="closeSheet" style="color:
 SCREENS.welcome = { html: p => `
   <div class="scroll full" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px;padding-bottom:22px">
     <div class="${p.edit ? '' : 'wpop'}" style="font-size:31.7px;position:relative;z-index:2">Hirono Keepsake</div>
-    <p class="${p.edit ? '' : 'wfade'}" style="font-family:var(--kai);font-size:18px;line-height:1.7;margin:16px 0 0;text-align:center">${T('把喜欢的日子放进口袋', 'Your favourite days, in your pocket')}</p>
+    <p class="${p.edit ? '' : 'wfade'}" style="font-family:var(--kai);font-size:18px;line-height:1.7;margin:16px 0 0;text-align:center">${T('把喜欢的日子放进口袋', 'Moments Kept Close')}</p>
     <div class="wtv" style="margin:16px 0 0">${tv(null, 206)}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="1"><animate attributeName="seed" values="1;5;9" dur=".45s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg></div>
     <div style="flex:1;min-height:24px"></div>
     ${p.edit
@@ -1067,13 +1067,13 @@ SCREENS.home = {
   html(){
     const d = dev(), sp = d.showing;
     const feats = [['album', T('相册', 'Album'), FI.album], ['calendar', T('日历', 'Calendar'), FI.cal], ['location', T('位置', 'Location'), FI.loc]];
-    return `<div class="bar"><span style="font-size:26.5px">Hirono Keepsake.</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${meIcon()}</button></div>
+    return `<div class="bar"><span style="font-size:26.5px">Hirono Keepsake</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${meIcon()}</button></div>
     <div class="scroll">
       <div style="margin:52px 0 0">${tv(sp, 218)}</div>
       <button data-act="pickDevice" style="display:flex;align-items:center;gap:6px;margin:16px auto 0;font-size:22px">${esc(d.name)} ${I.down}</button>
       <div class="note" style="text-align:center">${statusLine(d)}</div>
       <div class="feat${S.seenHome ? '' : ' wig'}" style="margin-top:36px">${feats.map(([k, l, ic]) => `<button data-go="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
-      <p class="note" style="text-align:center;margin-top:44px">${T('一张照片，一段日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a day, worn close.<br>Hirono Keepsake remembers for you.')}</p>
+      <p class="note" style="text-align:center;margin-top:44px">${T('一张照片，一段日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a stretch of days, worn close.<br>Hirono Keepsake remembers for you.')}</p>
     </div>`;
   }
 };
@@ -1384,8 +1384,9 @@ function locMap(o){
     <path d="M86 -4C82 90 92 190 84 292" stroke-width="9" stroke="#e9e9e5"/><path d="M86 -4C82 90 92 190 84 292" stroke-width="1.3" stroke="#bdbdb8"/>
     <path d="M250 -4C256 100 246 200 254 292" stroke-width="9" stroke="#e9e9e5"/><path d="M250 -4C256 100 246 200 254 292" stroke-width="1.3" stroke="#bdbdb8"/>
     <path d="M100 290L330 100" stroke-width="1.3" stroke="#bdbdb8" stroke-dasharray="2 5"/>
+    <g transform="translate(-252 -124)">
     <path d="M270 236c10-8 30-10 44 0 6 10 0 30-14 34-16 4-36-2-36-16 0-8 2-14 6-18z" stroke="#9a9a95" stroke-width="1.5"/>
-    <path d="M276 252l4-6 4 6M292 256l4-7 4 7" stroke="#9a9a95" stroke-width="1.3"/>
+    <path d="M276 252l4-6 4 6M292 256l4-7 4 7" stroke="#9a9a95" stroke-width="1.3"/></g>
     <path d="M14 14h52v38H14z" stroke="#9a9a95" stroke-width="1.5"/><path d="M22 24h10M22 32h18M22 40h8" stroke="#9a9a95" stroke-width="1.2"/>
     <path d="M${hx-12} ${hy+11}v-13h24v13zM${hx-16} ${hy}l16-14 16 14" fill="#fff"/><path d="M${hx-3} ${hy+11}v-7h6v7"/>
     
@@ -1398,7 +1399,7 @@ function lngLatPx(lng, lat, z){
   const n = 256 * 2 ** z, s = Math.sin(lat * Math.PI / 180);
   return [(lng + 180) / 360 * n, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
 }
-const PIN = `<svg width="40" height="50" viewBox="0 0 40 50" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 46c-3.2-7.6-15.8-16.4-15.8-26.6C4.2 10.6 11.3 3.4 20 3.4s15.8 7.2 15.8 16c0 10.2-12.6 19-15.8 26.6z" fill="#fff"/><circle cx="20" cy="19.4" r="6.2" fill="#f08a24" stroke="none"/><path d="M15 48.6c3.5 1.2 6.5 1.2 10 0"/></svg>`;
+const PIN = `<svg width="40" height="50" viewBox="0 0 40 50" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 46c-3.2-7.6-15.8-16.4-15.8-26.6C4.2 10.6 11.3 3.4 20 3.4s15.8 7.2 15.8 16c0 10.2-12.6 19-15.8 26.6z" fill="#fff"/><circle cx="20" cy="19.4" r="6.2" fill="#27d98a" stroke="none"/><path d="M15 48.6c3.5 1.2 6.5 1.2 10 0"/></svg>`;
 const mapBtn = 'width:32px;height:32px;border-radius:50%;background:#fff;border:1.7px solid #000;display:grid;place-items:center;font-size:20px;line-height:1;font-family:var(--hand)';
 SCREENS.location = {
   html(){
@@ -1542,13 +1543,13 @@ function openSync(spec){
       ${btn(T('再试一次', 'Try again'), 'syncRetry')}
       <button class="btn" style="color:#8a8a86" data-act="syncSwitch">${T('换一台设备', 'Use another device')}</button>`;
     if (stage === 'finding') h = `<div style="font-size:21px;margin:10px 0 18px">${T(`正在找「${nm}」…`, `Looking for ${nm}…`)}</div>
-      <div class="radar" style="width:120px;height:120px;margin:10px auto 20px">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}</div>`;
+      <div class="radar bt" style="width:120px;height:120px;margin:10px auto 20px">${[0,1,2].map(i => `<div class="r" data-sk="circle" data-seed="${50+i}"></div>`).join('')}${sparksSVG()}</div>`;
     if (stage === 'wake') h = `
       <div style="font-size:21px;margin-bottom:6px">${T('按一下 Hirono Keepsake 背面的按钮', 'Press the button on the back of Hirono Keepsake')}</div>
       <p class="note" style="margin:0 0 14px">${T('墨水屏平时在睡觉，按一下它才会醒来接收哦', 'The screen sleeps to save power. A press wakes it up to receive.')}</p>
       <div style="display:flex;justify-content:center;margin:6px 0 20px">
         <div data-sk="rect" data-r="22" data-seed="160" style="width:160px;height:160px;display:grid;place-items:center">
-          <div style="position:relative">${ring(54, 12)}<span class="blink" style="position:absolute;right:-16px;bottom:-4px;width:10px;height:10px;border-radius:50%;background:#c23a2e"></span></div>
+          <div style="position:relative">${ring(54, 12)}<span class="blink" style="position:absolute;right:-16px;bottom:-4px;width:10px;height:10px;border-radius:50%;background:#f5385e"></span></div>
           <span class="note" style="position:absolute;bottom:8px">${T('背面', 'back')}</span>
         </div></div>
       ${btn(T('按好了', 'Done, it\'s awake'), 'syncSend')}`;
@@ -1642,13 +1643,13 @@ SCREENS.about = {
     const H = (zh, en) => `<div style="font-size:19px;margin:26px 0 10px">${T(zh, en)}</div>`;
     return bar(T('关于', 'About')) + `
     <div class="scroll">
-      <div style="font-size:26.5px;margin-top:12px">Hirono Keepsake.</div>
+      <div style="font-size:26.5px;margin-top:12px">Hirono Keepsake</div>
       <p class="note" style="margin:2px 0 0">${T('版本 1.0', 'Version 1.0')}</p>
       ${H('设计理念', 'Why we made it')}
       ${P('手机里的照片越来越多，真正被看见的却越来越少。Hirono Keepsake 想做的，是把其中一张挑出来，挂在身上，让它重新被看见，被珍视。', 'Our phones hold more photos than ever, yet we look at fewer of them. Hirono Keepsake lets you pick one and carry it with you, so it gets seen, and treasured, again.')}
       ${P('它用墨水屏显示，不发光、不闪烁，换好画面就安静待着，几乎不耗电，像一张随身带的相片。', 'The e-ink screen doesn\'t glow or flicker. Once a picture is on it, it stays there quietly and uses almost no power, like a print you carry around.')}
       ${P('所以 App 也尽量简单：挑照片、选日历、看看它在哪儿。线条是手画的，颜色只留给屏幕里的画面。', 'So the app stays simple too: pick photos, choose a calendar, see where it is. The lines are hand-drawn, and colour is saved for the picture on the screen.')}
-      ${P('一张照片，一段日子，挂在身上。Hirono Keepsake 替你记着。', 'One photo, one day, worn close. Hirono Keepsake keeps it for you.')}
+      ${P('一张照片，一段日子，挂在身上。Hirono Keepsake 替你记着。', 'One photo, a stretch of days, worn close. Hirono Keepsake keeps it for you.')}
       ${H('版权声明', 'Copyright')}
       ${P('© 2026 Hirono Keepsake。保留所有权利。', '© 2026 Hirono Keepsake. All rights reserved.')}
       ${P('Hirono Keepsake 名称、标识、产品外观、界面设计与插画受著作权及相关法律保护，未经书面许可，不得复制、修改或用于商业用途。', 'The Hirono Keepsake name, logo, product design, interface and illustrations are protected by copyright and related laws. They may not be copied, modified or used commercially without written permission.')}
