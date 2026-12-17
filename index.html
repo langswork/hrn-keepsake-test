@@ -195,7 +195,30 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 .drawn path{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .7s .1s ease-out forwards}
 .prog{height:16px;position:relative;margin:18px 0 8px}
 .prog i{position:absolute;left:3px;top:3px;bottom:3px;background:repeating-linear-gradient(-60deg,#000 0 2px,transparent 2px 6px);width:0;transition:width .2s;border-radius:6px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* welcome: live boot screen */
+.kn-tick{display:none}
+.wtv .tv > svg{filter:url(#boil)}
+.wtv .kn-tick{display:inline}
+.wtv .knob{transform-box:view-box;transform-origin:270px 302px;animation:haSpin 6s linear infinite}
+.wtv .ha-sun{transform-box:view-box;transform-origin:292px 112px;animation:haSpin 14s linear infinite}
+.wtv .ha-ray{transform-box:view-box;transform-origin:292px 112px;animation:haRay .6s steps(1) infinite}
+@keyframes haSpin{to{transform:rotate(360deg)}}
+@keyframes haRay{0%{transform:scale(1)}33%{transform:scale(1.09) rotate(2deg)}66%{transform:scale(.93) rotate(-2deg)}}
+.wtv .ha-wave{animation:haWave 3.2s linear infinite}
+.wtv .ha-bob{animation:haBob 1.6s ease-in-out infinite alternate}
+@keyframes haWave{to{transform:translateX(-50px)}}
+@keyframes haBob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+.ha-puff{opacity:0}
+.wtv .ha-puff{transform-box:fill-box;transform-origin:center;animation:haPuff 3.6s ease-out infinite}
+@keyframes haPuff{0%{opacity:0;transform:translate(0,4px) scale(.4)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(34px,-112px) scale(1.55)}}
+.wtv .ha-txt{animation:haTxt .5s steps(1) infinite}
+@keyframes haTxt{0%{transform:none}25%{transform:translate(1px,-1px) rotate(-.8deg)}50%{transform:translate(-1px,1px) rotate(.6deg)}75%{transform:translate(1px,1px) rotate(-.4deg)}}
+.wpop{animation:wPop .95s cubic-bezier(.3,1.5,.6,1) .25s both}
+@keyframes wPop{0%{opacity:0;transform:translateY(220px) scale(.25)}25%{opacity:1}100%{opacity:1;transform:none}}
+.wfade{animation:wFade 1.7s ease .95s both}
+@keyframes wFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ha-puff{opacity:0!important}.wtv .tv > svg{filter:none!important}}
 
 /* ---------- flow panel (outside phone) ---------- */
 .panel{width:300px;font-size:17px;line-height:1.5}
@@ -425,8 +448,8 @@ function tvSVG(sm = false){
   const d = [];
   d.push(smooth([[14, 280], [90, 278.5], [180, 280.5], [306, 279]]));   // split line
   [113, 151, 189].forEach((x, i) => d.push(roughRect(x, sm ? 290 : 286, 29, sm ? 17 : 15, 3.5, 13 + i, .5)));   // three keys
-  d.push(roughEllipse(270, 302, sm ? 16 : 18, sm ? 16 : 18, 14, .04, .2)); // knob
-  if (!sm) d.push(roughEllipse(270, 302, 9.5, 9.5, 15, .05, .1));
+  const kn = [roughEllipse(270, 302, sm ? 16 : 18, sm ? 16 : 18, 14, .04, .2)]; // knob
+  if (!sm) kn.push(roughEllipse(270, 302, 9.5, 9.5, 15, .05, .1));
   let dots = '';
   const r = sm ? 2.6 : 2;
   for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) dots += `<circle cx="${36 + x * 15.6}" cy="${291 + y * 13.4}" r="${r}" fill="#000" stroke="none"/>`;
@@ -434,6 +457,7 @@ function tvSVG(sm = false){
   const btn = bl.map(([x,y,rx],i)=>`<path class="d" d="${roughEllipse(x,y,rx,sm ? 4.6 : 4.6,20+i,.05,.15)}"/>`).join('');
   TVC[sm] = `<svg viewBox="0 0 320 340" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="${body}" fill="#fff"/>${d.map(p=>`<path class="d" d="${p}"/>`).join('')}
+    <g class="knob">${kn.map(p=>`<path class="d" d="${p}"/>`).join('')}<path class="kn-tick" d="M270 286.5v5"/></g>
     ${dots}${btn}
   </svg>`;
   return TVC[sm];
@@ -568,16 +592,19 @@ function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<
 
 /* the picture a brand-new TV shows, so the screen is never blank */
 function helloArt(){
-  const rays = [...Array(8)].map((_, i) => { const a = i / 8 * Math.PI * 2 + .2, c = Math.cos(a), s = Math.sin(a); return `<path d="M${(292 + c * 58).toFixed(1)} ${(112 + s * 58).toFixed(1)}L${(292 + c * 74).toFixed(1)} ${(112 + s * 74).toFixed(1)}"/>`; }).join('');
+  const rays = [...Array(8)].map((_, i) => { const a = i / 8 * Math.PI * 2 + .2, c = Math.cos(a), s = Math.sin(a); return `<path class="ha-ray" style="animation-delay:${-(i % 3) * .2}s" d="M${(292 + c * 58).toFixed(1)} ${(112 + s * 58).toFixed(1)}L${(292 + c * 74).toFixed(1)} ${(112 + s * 74).toFixed(1)}"/>`; }).join('');
+  let wave = 'M-104 336'; for (let x = -104; x < 504; x += 50) wave += `q12.5 -7 25 0t25 0`;
+  const puff = (d) => `<g class="ha-puff" style="animation-delay:${d}s"><path d="M131 206a6 6 0 0 1 9-6a7 7 0 0 1 12 2a5 5 0 0 1 1 9h-20a5 5 0 0 1-2-5z" fill="${C.W}" stroke-width="3"/></g>`;
   return box(C.W, `<svg width="400" height="400" viewBox="0 0 400 400" style="position:absolute;inset:0" fill="none" stroke="${C.K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="292" cy="112" r="44" fill="${C.Y}"/>${rays}
-      <path d="M98 290v-48h42v46" fill="${C.W}"/><path d="M88 246l31-30 31 30z" fill="${C.R}"/><path d="M114 290v-20h11v20"/>
+      <g class="ha-sun"><circle cx="292" cy="112" r="44" fill="${C.Y}"/>${rays}</g>
+      <g transform="translate(119 290) scale(1.1) translate(-119 -290)">${puff(0)}${puff(-1.2)}${puff(-2.4)}
+      <path d="M98 290v-48h42v46" fill="${C.W}"/><path d="M131 236v-17h10v17" fill="${C.W}"/><path d="M88 246l31-30 31 30z" fill="${C.R}"/><path d="M114 290v-20h11v20"/></g>
       <path d="M-4 296C70 262 150 268 222 294S340 270 404 286V404H-4Z" fill="${C.G}"/>
-      <path d="M-4 342C90 326 200 336 404 328V404H-4Z" fill="${C.B}"/>
-      <path d="M40 368c14-4 26-4 40 0M250 362c14-4 26-4 40 0" stroke="${C.W}" stroke-width="3"/>
+      <g class="ha-bob"><g class="ha-wave"><path d="${wave}V420H-104Z" fill="${C.B}"/>
+      <path d="M40 368c14-4 26-4 40 0M250 362c14-4 26-4 40 0M140 384c14-4 26-4 40 0M350 380c14-4 26-4 40 0" stroke="${C.W}" stroke-width="3"/></g></g>
     </svg>
-    <div style="position:absolute;left:34px;top:40px;font-family:${F.hand};font-size:52px;line-height:1;color:${C.K}">Hirono</div>
-    <div style="position:absolute;left:38px;top:98px;font-family:${F.hand};font-size:30px;color:${C.K}">keepsake</div>`);
+    <div class="ha-txt" style="position:absolute;left:34px;top:40px;font-family:${F.hand};font-size:52px;line-height:1;color:${C.K}">You</div>
+    <div class="ha-txt" style="position:absolute;left:38px;top:98px;font-family:${F.hand};font-size:30px;color:${C.K};animation-delay:-.3s">Memory</div>`);
 }
 
 function contentHTML(sp){
@@ -825,9 +852,9 @@ const cancelBtn = () => `<button class="btn" data-act="closeSheet" style="color:
 /* ---------- welcome ---------- */
 SCREENS.welcome = { html: p => `
   <div class="scroll full" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px;padding-bottom:22px">
-    <div style="font-size:31.7px">Hirono Keepsake</div>
-    <p style="font-family:var(--kai);font-size:18px;line-height:1.7;margin:16px 0 0;text-align:center">${T('把喜欢的日子放进口袋', 'Your favourite days, in your pocket')}</p>
-    <div style="margin:16px 0 0">${tv(null, 206)}</div>
+    <div class="${p.edit ? '' : 'wpop'}" style="font-size:31.7px;position:relative;z-index:2">Hirono Keepsake</div>
+    <p class="${p.edit ? '' : 'wfade'}" style="font-family:var(--kai);font-size:18px;line-height:1.7;margin:16px 0 0;text-align:center">${T('把喜欢的日子放进口袋', 'Your favourite days, in your pocket')}</p>
+    <div class="wtv" style="margin:16px 0 0">${tv(null, 206)}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="1"><animate attributeName="seed" values="1;5;9" dur=".45s" repeatCount="indefinite" calcMode="discrete"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg></div>
     <div style="flex:1;min-height:24px"></div>
     ${p.edit
       ? `<label class="phin" data-sk="rect" data-r="12" data-seed="62" style="width:224px;margin:0 0 8px">+86<input id="phIn" type="tel" inputmode="numeric" maxlength="12" autocomplete="tel-national" placeholder="${T('输入手机号', 'Phone number')}"></label>`
@@ -865,7 +892,7 @@ const SSO = () => ({
 });
 /* crayon scribble fill inside a circle, one band per colour */
 const SSO_INK = { Apple: ['#5fb84a', '#f4cf2e', '#f39a2b', '#e2483d', '#9a5bb5', '#3f8fd6'], Google: ['#4a86e8', '#e2483d', '#f4c02e', '#3aa457'], Facebook: ['#4f74d6'], WeChat: ['#4cbb4a'], LINE: ['#3fc35a'], Kakao: ['#f7d53a'] };
-function scribble(size, cols, seed){
+function crayon(size, cols, seed){
   const r = rng(seed), c = size / 2, R = size / 2 - 7, top = c - R, bh = 2 * R / cols.length;
   const id = 'scb' + seed + '_' + Math.round(size);
   const paths = cols.map((col, i) => {
@@ -883,7 +910,7 @@ SCREENS.sso = {
     const s = SSO()[p.k], L = LOGINS.find(l => l[1] === p.k) || LOGINS[0];
     return bar(LANG === 'en' ? L[1] : L[0]) + `
     <div class="scroll" style="text-align:center">
-      <span class="lg" style="width:64px;height:64px;margin:18px auto 18px;display:block">${scribble(64, SSO_INK[p.k] || ['#ddd'], 90)}${ring(64, 70)}<svg viewBox="0 0 46 46" class="ico" style="width:64px;height:64px;position:absolute;inset:0">${L[2]}</svg></span>
+      <span class="lg" style="width:64px;height:64px;margin:18px auto 18px;display:block">${crayon(64, SSO_INK[p.k] || ['#ddd'], 90)}${ring(64, 70)}<svg viewBox="0 0 46 46" class="ico" style="width:64px;height:64px;position:absolute;inset:0">${L[2]}</svg></span>
       <div style="font-size:21px">${s.head}</div>
       <p class="note" style="margin:6px 0 22px;font-size:14px">${s.sub}</p>
       ${s.list
