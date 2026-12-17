@@ -98,7 +98,7 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
 /* ---------- album ---------- */
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .slot{aspect-ratio:1/1;position:relative;display:grid;place-items:center;font-size:11.5px;color:var(--pencil)}
-.slot img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+.slot img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
 .slot .n{position:absolute;left:4px;top:1px;font-size:11.5px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
 .slot svg.skl{z-index:2}
 .slot.empty svg.ico{width:22px;height:22px;stroke:var(--pencil)}
@@ -216,6 +216,8 @@ textarea.field{height:110px;padding:14px 16px;resize:none;line-height:1.5}
   </div>
   <div class="grp">演示</div>
   <div class="jump"><button data-jump="reset">清空数据重新开始</button></div>
+  <div class="grp">设计稿</div>
+  <div class="jump"><button id="exportAI">导出全部界面（Illustrator 用 SVG）</button></div>
 </aside>
 
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -803,7 +805,7 @@ SCREENS.pair = {
           ${tv(null, 80)}
           <div style="flex:1"><div style="font-size:17.5px">Hirono Keepsake</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
         </button>
-        <p class="note" style="margin-top:22px">${T('没找到？确认红灯在闪，然后', 'Not there? Check the red light is blinking, then')} <button data-act="pairStage" data-v="scan" style="text-decoration:underline;color:#000">${T('再找一次', 'search again')}</button></p>
+        <p class="note" style="margin-top:22px">${T('没找到？确认设备上的红灯在闪，然后', 'Not there? Check the red light on the device is blinking, then')} <button data-act="pairStage" data-v="scan" style="text-decoration:underline;color:#000">${T('再找一次', 'search again')}</button></p>
       </div>`;
     if (st === 'conn') return bar(title) + `
       <div class="scroll" style="text-align:center">
@@ -921,13 +923,13 @@ SCREENS.album = {
   }
 };
 function slotsHTML(sel, dragI = -1){
-  const cam = `<button class="slot empty cam" data-go="camera" data-sk="rect" data-r="6" data-seed="99" data-j="1" aria-label="${T('拍照', 'Take a photo')}">${FI.camera}</button>`;
+  const cam = `<button class="slot empty cam" data-go="camera" data-sk="rect" data-r="14" data-seed="99" data-j="1" aria-label="${T('拍照', 'Take a photo')}">${FI.camera}</button>`;
   return cam + [...Array(11)].map((_, i) => {
     const it = S.album[i];
-    if (it) return `<div class="slot full ${i === dragI ? 'lift' : ''}" role="button" tabindex="0" data-act="slot" data-i="${i}" ${i === sel ? `data-sk="rect" data-r="5" data-seed="${90+i}" style="padding:3px"` : ''}>
+    if (it) return `<div class="slot full ${i === dragI ? 'lift' : ''}" role="button" tabindex="0" data-act="slot" data-i="${i}" ${i === sel ? `data-sk="rect" data-r="13" data-seed="${90+i}" style="padding:3px"` : ''}>
       <img src="${S.inkView ? it.ink : it.src}" draggable="false" alt="${T('第' + (i+1) + '张', 'Photo ' + (i+1))}"><span class="n">${i+1}</span>
       <span class="del" role="button" data-act="delSlot" data-i="${i}" aria-label="${T('删掉这张', 'Delete')}">${I.close}</span></div>`;
-    return `<button class="slot empty" data-act="add" data-sk="rect" data-r="6" data-seed="${100+i}" data-j="1" aria-label="${T('添加照片', 'Add photo')}">${I.plus}</button>`;
+    return `<button class="slot empty" data-act="add" data-sk="rect" data-r="14" data-seed="${100+i}" data-j="1" aria-label="${T('添加照片', 'Add photo')}">${I.plus}</button>`;
   }).join('');
 }
 ACT.add = () => pickFiles({ slot: null });
@@ -1429,7 +1431,7 @@ SCREENS.devices = {
         ${tv(d.showing, 96)}
         <div style="flex:1"><div style="font-size:19.5px">${esc(d.name)}</div>
           <div class="note">${statusLine(d)}</div>
-          <button data-act="locQuick" data-i="${i}" role="switch" aria-checked="${!d.locOff}" style="display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;color:${d.locOff ? 'var(--pencil)' : '#000'}">${sw(!d.locOff).replace('width="48" height="28"', 'width="38" height="22"')}${d.locOff ? T('定位已关', 'Location off') : T('定位开着', 'Location on')}</button></div>${I.arrowR}</div>`).join('')}
+          <button data-act="locQuick" data-i="${i}" role="switch" aria-checked="${!d.locOff}" style="display:inline-flex;align-items:center;gap:8px;margin-top:21px;font-size:15px;color:${d.locOff ? 'var(--pencil)' : '#000'}">${sw(!d.locOff).replace('width="48" height="28"', 'width="38" height="22"')}${d.locOff ? T('定位已关', 'Location off') : T('定位开着', 'Location on')}</button></div>${I.arrowR}</div>`).join('')}
       <p class="note" style="margin-top:24px">${T('一个账户可以连多个 Hirono Keepsake 哦', 'One account can pair several Hirono Keepsakes.')}</p>
     </div>`;
   }
@@ -1529,6 +1531,277 @@ const tickClock = () => { $('#clock').textContent = hhmm(new Date()); }; tickClo
 sketch(document.querySelector('.status'));
 resetTo([['welcome']]);
 document.fonts?.ready.then(() => { refresh(); sketch(document.querySelector('.status')); });
+</script>
+<script>
+/* =========================================================
+   导出设计稿：把每个界面转成可编辑的 SVG（Illustrator 打开后文字可改、线条可改）
+   ========================================================= */
+(() => {
+  const FONT_EN = "'UglyDaveRegular', 'Ugly Dave'";
+  const FONT_ZH = "'FZMWJW--GB1-0', 'FZMiaoWuS-GB', 'FZMiaoWu'";
+  const CJK = /[⺀-鿿豈-﫿︰-﹏＀-￯　-〿‘-‟…·]/;
+  const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const f = v => +(+v).toFixed(2);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const col = c => {
+    const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null;
+    const v = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat), a = v.length > 3 ? v[3] : 1;
+    if (!a) return null;
+    return { hex: '#' + v.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, '0')).join(''), a };
+  };
+  const paint = (k, c) => c ? ` ${k}="${c.hex}"${c.a < 1 ? ` ${k}-opacity="${f(c.a)}"` : ''}` : ` ${k}="none"`;
+  const fam = ch => CJK.test(ch) ? FONT_ZH : FONT_EN;
+  // split a string into runs by script so each run gets the right font
+  const runs = s => { const out = []; for (const ch of s){ const fm = /\s/.test(ch) && out.length ? out.at(-1).fm : fam(ch); if (out.length && out.at(-1).fm === fm) out.at(-1).t += ch; else out.push({ fm, t: ch }); } return out; };
+  const tspans = s => runs(s).map(r => `<tspan font-family="${r.fm}">${xe(r.t)}</tspan>`).join('');
+
+  // baseline position inside a glyph box, per font
+  const cv = document.createElement('canvas').getContext('2d'), ascCache = {};
+  const ascRatio = fm => {
+    if (ascCache[fm] != null) return ascCache[fm];
+    cv.font = `100px ${fm === FONT_ZH ? "'FZMiaoWu','FZMiaoWuFull'" : "'Ugly Dave'"}`;
+    const m = cv.measureText('Hg国'), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
+    return ascCache[fm] = (a && d) ? a / (a + d) : .8;
+  };
+
+  let O, Z, defs, cid, IMG;
+  const clipDef = (x, y, w, h, rx) => { const id = 'c' + (++cid); defs.push(`<clipPath id="${id}"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${rx ? ` rx="${f(rx)}"` : ''}/></clipPath>`); return id; };
+  const radius = (cs, w, h) => { const v = cs.borderTopLeftRadius; let r = parseFloat(v) || 0; if (/%/.test(v)) r = Math.min(w, h) * r / 100; return Math.min(r, w / 2, h / 2); };
+
+  async function prepImages(root){
+    IMG = new Map();
+    const srcs = new Set();
+    root.querySelectorAll('img').forEach(i => i.currentSrc && srcs.add(i.currentSrc));
+    root.querySelectorAll('image').forEach(i => { const h = i.getAttribute('href') || i.getAttribute('xlink:href'); h && srcs.add(h); });
+    for (const s of srcs){
+      if (s.startsWith('data:')) { IMG.set(s, s); continue; }
+      try {
+        const b = await (await fetch(s)).blob();
+        IMG.set(s, await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }));
+      } catch (e) { IMG.set(s, s); }
+    }
+  }
+
+  function imageTag(href, nw, nh, x, y, w, h, fit, rx){
+    let iw = w, ih = h, ix = x, iy = y, par = 'none';
+    if (nw && nh && fit !== 'fill'){
+      const s = fit === 'contain' ? Math.min(w / nw, h / nh) : Math.max(w / nw, h / nh);
+      iw = nw * s; ih = nh * s; ix = x + (w - iw) / 2; iy = y + (h - ih) / 2;
+    }
+    const im = `<image xlink:href="${xe(href)}" x="${f(ix)}" y="${f(iy)}" width="${f(iw)}" height="${f(ih)}" preserveAspectRatio="${par}"/>`;
+    const needClip = rx || iw > w + .5 || ih > h + .5;
+    return needClip ? `<g clip-path="url(#${clipDef(x, y, w, h, rx)})">${im}</g>` : im;
+  }
+
+  /* ---------- inline SVG (icons, hand-drawn frames, the TV) ---------- */
+  function svgEl(el, x, y, w, h){
+    const vb = el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.width ? el.viewBox.baseVal : null;
+    let sx = 1, sy = 1, tx = 0, ty = 0;
+    if (vb){
+      if ((el.getAttribute('preserveAspectRatio') || '').startsWith('none')){ sx = w / vb.width; sy = h / vb.height; }
+      else { sx = sy = Math.min(w / vb.width, h / vb.height); tx = (w - vb.width * sx) / 2; ty = (h - vb.height * sy) / 2; }
+      tx -= vb.x * sx; ty -= vb.y * sy;
+    }
+    const sc = Math.sqrt(sx * sy);
+    let inner = '';
+    for (const c of el.children) inner += svgNode(c, sc);
+    if (!inner) return '';
+    return `<g transform="translate(${f(x + tx)} ${f(y + ty)}) scale(${f(sx)} ${f(sy)})">${inner}</g>`;
+  }
+  const SKIP_ATTR = /^(class|style|vector-effect|fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|opacity|href|xlink:href|data-.*|aria-.*|role)$/;
+  function svgNode(n, sc){
+    const tag = n.tagName.toLowerCase();
+    if (/^(title|desc|style|script|animate.*)$/.test(tag)) return '';
+    if (tag === 'defs') return n.outerHTML;
+    const cs = getComputedStyle(n);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return '';
+    let a = '';
+    for (const at of n.attributes) if (!SKIP_ATTR.test(at.name)) a += ` ${at.name}="${xe(at.value)}"`;
+    if (tag !== 'g' && tag !== 'svg'){
+      const fl = cs.fill.startsWith('url') ? null : col(cs.fill), st = col(cs.stroke);
+      a += paint('fill', fl) + paint('stroke', st);
+      if (st){
+        let sw = parseFloat(cs.strokeWidth) || 1;
+        if (cs.vectorEffect === 'non-scaling-stroke') sw /= sc;
+        a += ` stroke-width="${f(sw)}" stroke-linecap="${cs.strokeLinecap}" stroke-linejoin="${cs.strokeLinejoin}"`;
+      }
+    }
+    if (+cs.opacity < 1) a += ` opacity="${f(cs.opacity)}"`;
+    if (tag === 'image'){
+      const h = n.getAttribute('href') || n.getAttribute('xlink:href');
+      return `<image${a} xlink:href="${xe(IMG.get(h) || h)}"/>`;
+    }
+    if (tag === 'text' || tag === 'tspan'){
+      const own = !/Ugly Dave|FZMiaoWu/.test(cs.fontFamily);
+      let body = '';
+      for (const c of n.childNodes) body += c.nodeType === 3 ? (own ? xe(c.nodeValue) : tspans(c.nodeValue)) : c.nodeType === 1 ? svgNode(c, sc) : '';
+      if (own) a += ` font-family="${xe(cs.fontFamily.replace(/"/g, "'"))}" font-weight="${cs.fontWeight}"${parseFloat(cs.letterSpacing) ? ` letter-spacing="${f(parseFloat(cs.letterSpacing))}"` : ''}`;
+      return `<${tag}${a} font-size="${f(parseFloat(cs.fontSize))}" text-anchor="${cs.textAnchor}">${body}</${tag}>`;
+    }
+    if (tag === 'g' || tag === 'svg' || tag === 'a'){
+      let body = '';
+      for (const c of n.children) body += svgNode(c, sc);
+      return body ? `<g${tag === 'svg' ? '' : a}>${body}</g>` : '';
+    }
+    return `<${tag}${a}/>`;
+  }
+
+  /* ---------- text: one <text> per rendered line, positioned like the browser ---------- */
+  function textNode(node, clip){
+    const t = node.nodeValue; if (!t.trim()) return '';
+    const p = node.parentElement, cs = getComputedStyle(p);
+    if (cs.visibility === 'hidden') return '';
+    const c = col(cs.color); if (!c) return '';
+    const pr = p.getBoundingClientRect(), k = p.offsetWidth ? pr.width / p.offsetWidth : 1;
+    const fs = parseFloat(cs.fontSize) * k / Z, ls = (parseFloat(cs.letterSpacing) || 0) * k / Z;
+    const rg = document.createRange(), lines = [];
+    for (let i = 0; i < t.length; i++){
+      if (/[\uDC00-\uDFFF]/.test(t[i])) { if (lines.length) lines.at(-1).s += t[i]; continue; }
+      const end = /[\uD800-\uDBFF]/.test(t[i]) ? i + 2 : i + 1;
+      rg.setStart(node, i); rg.setEnd(node, Math.min(end, t.length));
+      const cr = rg.getClientRects()[0];
+      if (!cr || (!cr.width && /\s/.test(t[i]))) continue;
+      let L = lines.at(-1);
+      if (!L || Math.abs(cr.top - L.top) > cr.height * .5){ L = { top: cr.top, h: cr.height, left: cr.left, s: '' }; lines.push(L); }
+      L.s += t[i];
+    }
+    let out = '';
+    for (const L of lines){
+      if (L.top + L.h < clip.t || L.top > clip.b) continue;
+      const s = L.s.replace(/\s+/g, ' '); if (!s.trim()) continue;
+      const fm = fam(s.trim()[0]);
+      const base = (L.top - O.y) / Z + (L.h / Z) * ascRatio(fm);
+      out += `<text x="${f((L.left - O.x) / Z)}" y="${f(base)}" font-size="${f(fs)}"${paint('fill', c)}${ls ? ` letter-spacing="${f(ls)}"` : ''} xml:space="preserve">${tspans(s)}</text>`;
+    }
+    return out;
+  }
+
+  /* ---------- HTML element walk ---------- */
+  function walk(el, clip){
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || +cs.opacity === 0) return '';
+    const tag = el.tagName.toLowerCase();
+    if (/^(script|style|template|noscript)$/.test(tag)) return '';
+    const r = el.getBoundingClientRect();
+    const x = (r.left - O.x) / Z, y = (r.top - O.y) / Z, w = r.width / Z, h = r.height / Z;
+    const hit = r.width > 0 && r.height > 0 && r.right > clip.l && r.left < clip.r && r.bottom > clip.t && r.top < clip.b;
+    const vis = cs.visibility !== 'hidden';
+    let s = '';
+
+    if (tag === 'svg'){ s = hit && vis ? svgEl(el, x, y, w, h) : ''; }
+    else if (tag === 'img'){
+      if (hit && vis && el.currentSrc) s = imageTag(IMG.get(el.currentSrc) || el.currentSrc, el.naturalWidth, el.naturalHeight, x, y, w, h, cs.objectFit, radius(cs, w, h));
+    }
+    else if (tag === 'canvas'){
+      if (hit && vis){ try { s = imageTag(el.toDataURL(), el.width, el.height, x, y, w, h, cs.objectFit, radius(cs, w, h)); } catch (e) {} }
+    }
+    else {
+      const rx = radius(cs, w, h);
+      if (hit && vis){
+        const bg = col(cs.backgroundColor);
+        if (bg && !(bg.hex === '#ffffff' && el.matches('.view,.scroll,#views')))
+          s += `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"${rx ? ` rx="${f(rx)}"` : ''}${paint('fill', bg)}/>`;
+        const sides = ['Top', 'Right', 'Bottom', 'Left'].map(k => ({ w: parseFloat(cs['border' + k + 'Width']) / Z || 0, c: col(cs['border' + k + 'Color']), st: cs['border' + k + 'Style'] }));
+        const on = sides.map(b => b.w > 0 && b.c && b.st !== 'none' && b.st !== 'hidden');
+        if (on.every(Boolean) && sides.every(b => b.w === sides[0].w)){
+          const b = sides[0];
+          s += `<rect x="${f(x + b.w / 2)}" y="${f(y + b.w / 2)}" width="${f(w - b.w)}" height="${f(h - b.w)}"${rx ? ` rx="${f(Math.max(0, rx - b.w / 2))}"` : ''} fill="none"${paint('stroke', b.c)} stroke-width="${f(b.w)}"${b.st === 'dashed' ? ` stroke-dasharray="${f(b.w * 3)} ${f(b.w * 2)}"` : ''}/>`;
+        } else {
+          const seg = [[x, y, x + w, y], [x + w, y, x + w, y + h], [x, y + h, x + w, y + h], [x, y, x, y + h]];
+          sides.forEach((b, i) => { if (on[i]) s += `<line x1="${f(seg[i][0])}" y1="${f(seg[i][1])}" x2="${f(seg[i][2])}" y2="${f(seg[i][3])}"${paint('stroke', b.c)} stroke-width="${f(b.w)}"/>`; });
+        }
+        if ((tag === 'input' || tag === 'textarea') && el.type !== 'file' && el.type !== 'hidden'){
+          const txt = el.value || el.placeholder || '';
+          if (txt){
+            const c = col(el.value ? cs.color : (getComputedStyle(el, '::placeholder').color || cs.color)) || col(cs.color);
+            const fs = parseFloat(cs.fontSize) / Z, fm = fam(txt.trim()[0] || 'a');
+            const px = x + (parseFloat(cs.paddingLeft) || 0) / Z;
+            const by = tag === 'textarea' ? y + (parseFloat(cs.paddingTop) || 0) / Z + fs : y + h / 2 + fs * .35;
+            s += `<text x="${f(px)}" y="${f(by)}" font-size="${f(fs)}"${paint('fill', c)} xml:space="preserve">${tspans(txt)}</text>`;
+          }
+        }
+      }
+      // children, clipped if this element hides overflow
+      let cclip = clip, inner = '';
+      const clips = cs.overflowX !== 'visible' || cs.overflowY !== 'visible';
+      if (clips) cclip = { l: Math.max(clip.l, r.left), t: Math.max(clip.t, r.top), r: Math.min(clip.r, r.right), b: Math.min(clip.b, r.bottom) };
+      if (cclip.r > cclip.l && cclip.b > cclip.t){
+        for (const c of el.childNodes){
+          if (c.nodeType === 3) inner += textNode(c, cclip);
+          else if (c.nodeType === 1) inner += walk(c, cclip);
+        }
+      }
+      if (inner) s += clips ? `<g clip-path="url(#${clipDef(x, y, w, h, rx)})">${inner}</g>` : inner;
+    }
+    if (s && +cs.opacity < 1) s = `<g opacity="${f(cs.opacity)}">${s}</g>`;
+    return s;
+  }
+
+  /* ---------- which screens to export ---------- */
+  const pair = st => () => resetTo([['welcome'], ['pair', { stage: st }]]);
+  const LIST = () => [
+    ['欢迎页', () => jump('welcome')],
+    ['配对 · 步骤', pair('guide')],
+    ['配对 · 搜索', pair('scan')],
+    ['配对 · 找到设备', pair('found')],
+    ['配对 · 连接中', pair('conn')],
+    ['配对 · 起名字', pair('name')],
+    ['首页', () => jump('home')],
+    ['相册', () => jump('album')],
+    ['相机', () => jump('camera')],
+    ['调整画面', () => jump('crop')],
+    ['日历', () => jump('calendar')],
+    ['同步弹层', () => jump('sync'), 1300],
+    ['位置', () => jump('location'), 1200],
+    ['我的', () => jump('me')],
+    ['关于', () => { jump('home'); resetTo([['home'], ['me'], ['about']]); }],
+    ['我的设备', () => jump('devices')],
+    ['设备详情', () => jump('device')],
+  ];
+
+  async function buildDesignSVG(onStep){
+    await document.fonts.ready;
+    const screen = $('#screen'), list = LIST();
+    const COLS = 6, CW = 366, CH = 820, GX = 80, GY = 150, M = 60;
+    defs = []; cid = 0;
+    const parts = [];
+    for (let i = 0; i < list.length; i++){
+      const [label, run, wait] = list[i];
+      onStep && onStep(i + 1, list.length);
+      run(); await sleep(wait || 750);
+      $$('.view').forEach(v => v.getAnimations?.().forEach(a => a.finish()));
+      await prepImages(screen);
+      const sr = screen.getBoundingClientRect();
+      O = { x: sr.left, y: sr.top }; Z = sr.width / screen.offsetWidth || 1;
+      const body = walk(screen, { l: sr.left, t: sr.top, r: sr.right, b: sr.bottom });
+      const ox = M + (i % COLS) * (CW + GX), oy = M + 50 + Math.floor(i / COLS) * (CH + GY);
+      parts.push(`<g id="${xe(label.replace(/ · /g, '-'))}" transform="translate(${ox} ${oy})">` +
+        `<text x="0" y="-24" font-size="22" fill="#000">${tspans(label)}</text>` +
+        `<rect x="0" y="0" width="${f(sr.width / Z)}" height="${f(sr.height / Z)}" rx="46" fill="#ffffff" stroke="#c9c9c4" stroke-width="1"/>` +
+        body + `</g>`);
+    }
+    jump('home');
+    const W = M * 2 + COLS * CW + (COLS - 1) * GX, rows = Math.ceil(list.length / COLS), H = M * 2 + 50 + rows * CH + (rows - 1) * GY;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n<defs>${defs.join('')}</defs>\n${parts.join('\n')}\n</svg>`;
+  }
+  window.buildDesignSVG = buildDesignSVG;
+
+  const b = document.getElementById('exportAI');
+  if (b) b.addEventListener('click', async () => {
+    if (b.disabled) return;
+    const label = b.textContent; b.disabled = true;
+    try {
+      const svg = await buildDesignSVG((i, n) => { b.textContent = `正在导出 ${i}/${n}…`; });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      a.download = `Hirono-Keepsake-设计稿-${LANG === 'en' ? 'EN' : 'CN'}.svg`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      b.textContent = '已导出，看下载文件夹';
+    } catch (e) { b.textContent = '导出失败：' + e.message; }
+    setTimeout(() => { b.textContent = label; b.disabled = false; }, 3000);
+  });
+})();
 </script>
 </body>
 </html>
