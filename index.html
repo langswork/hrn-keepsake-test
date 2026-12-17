@@ -846,11 +846,11 @@ SCREENS.home = {
     const feats = [['album', T('相册', 'Album'), FI.album], ['calendar', T('日历', 'Calendar'), FI.cal], ['location', T('位置', 'Location'), FI.loc]];
     return `<div class="bar"><span style="font-size:26.5px">Hirono Keepsake.</span><button class="ib" data-go="me" aria-label="${T('我的', 'Me')}">${scribble(22,'#000',6)}</button></div>
     <div class="scroll">
-      <div style="margin:32px 0 0">${tv(sp, 218)}</div>
+      <div style="margin:52px 0 0">${tv(sp, 218)}</div>
       <button data-act="pickDevice" style="display:flex;align-items:center;gap:6px;margin:16px auto 0;font-size:22px">${esc(d.name)} ${I.down}</button>
       <div class="note" style="text-align:center">${statusLine(d)}</div>
-      <div class="feat" style="margin-top:26px">${feats.map(([k, l, ic]) => `<button data-go="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
-      <p class="note" style="text-align:center;margin-top:24px">${T('一张照片，一个日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a day, worn close.<br>Hirono Keepsake remembers for you.')}</p>
+      <div class="feat" style="margin-top:36px">${feats.map(([k, l, ic]) => `<button data-go="${k}">${ic}<span>${l}</span></button>`).join('')}</div>
+      <p class="note" style="text-align:center;margin-top:44px">${T('一张照片，一个日子，挂在身上。<br>Hirono Keepsake 替你记着。', 'A photo, a day, worn close.<br>Hirono Keepsake remembers for you.')}</p>
     </div>`;
   }
 };
