@@ -57,7 +57,11 @@ svg.skl path{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;s
 .ico *,svg.skl path,.tv>svg *{vector-effect:non-scaling-stroke}
 .scr .ico *{vector-effect:none}
 .tv>svg path{stroke-width:1.7px}
-.tv>svg path.hl{stroke-width:1px}
+.tv>svg path.d{stroke-width:1.2px}
+.tv.sm>svg path.d{stroke-width:1px}
+.tv>svg.bz{pointer-events:none}
+.tv>svg.bz path{stroke-width:2.1px}
+.tv.sm>svg.bz path{stroke-width:1.8px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 30px);margin-left:auto;margin-right:auto;height:60px;font-size:19.5px;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn>svg.ico{width:22px;height:22px;flex:none}
@@ -366,34 +370,37 @@ const FI = {   /* feature icons, 54x54 */
 const SUN = `<svg viewBox="0 0 120 80" width="100%" height="100%" class="ico" style="stroke-width:2"><path d="M18 62c26-3.5 58-3.8 86 .6"/><path d="M36 59c1.3-10.5 11.2-18.2 24-18.4 12.4-.2 22.6 7.6 24.6 18.6"/><path d="M58.5 32.5c-.3-5.6-.1-10 .6-14.5M38.8 39.5c-2.6-3.7-5-7.2-8.2-10.3M80 39.8c2.6-3.8 5.4-6.9 8.8-9.6M27.6 52.4c-4.2-1.4-8-2.3-12-2.6M91.5 52c3.8-1.5 7.6-2.3 11.6-2.5"/></svg>`;
 
 /* ---------------- TV device (hand-drawn line art) ---------------- */
-let TVSVG = null;
-function tvSVG(){
-  if (TVSVG) return TVSVG;
+const TVC = {};
+// sm = small TV (< 130px wide): fewer, lighter details so it doesn't turn into a black blob
+function tvSVG(sm = false){
+  if (TVC[sm]) return TVC[sm];
   // body 320x340, square screen 240x240 at (40,28)
-  const p = [];
-  p.push(roughRect(8, 8, 304, 324, 34, 11, 1.2));                 // body
-  p.push(roughRect(40, 28, 240, 240, 8, 12, .5));                  // bezel = screen edge
-  p.push(smooth([[14, 280], [90, 278.5], [180, 280.5], [306, 279]])); // split line
-  p.push(roughRect(108, 290, 104, 20, 4, 13, .7));                 // label slot
-  p.push(roughEllipse(270, 306, 19, 19, 14, .04, .2));             // knob
-  p.push(roughEllipse(270, 306, 11, 11, 15, .05, .1));
+  const body = roughRect(8, 8, 304, 324, 34, 11, 1.2);
+  const d = [];
+  d.push(smooth([[14, 280], [90, 278.5], [180, 280.5], [306, 279]]));   // split line
+  d.push(roughRect(108, 290, 104, 20, 4, 13, .7));                    // label slot
+  d.push(roughEllipse(270, 306, sm ? 15 : 17, sm ? 15 : 17, 14, .04, .2)); // knob
+  if (!sm) d.push(roughEllipse(270, 306, 9, 9, 15, .05, .1));
   let dots = '';
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) dots += `<circle cx="${34 + c * 11}" cy="${292 + r * 9.5}" r="1.9" fill="#000"/>`;
-  const btn = [[118,322,6],[137,322,8],[160,322,9],[183,322,8],[203,322,6]].map(([x,y,r],i)=>`<path d="${roughEllipse(x,y,r,5.2,20+i,.05,.15)}"/>`).join('');
-  TVSVG = `<svg viewBox="0 0 320 340" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="${p[0]}" fill="#fff"/>${p.slice(1).map(d=>`<path d="${d}"/>`).join('')}
+  const rows = sm ? 3 : 4, cols = sm ? 4 : 5, gx = sm ? 13 : 11, gy = sm ? 11 : 9.5, r = sm ? 2.6 : 1.55;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) dots += `<circle cx="${(sm ? 36 : 34) + x * gx}" cy="${(sm ? 295 : 292) + y * gy}" r="${r}" fill="#000" stroke="none"/>`;
+  const bl = sm ? [[133,323,9],[160,323,10],[187,323,9]] : [[118,322,6],[137,322,8],[160,322,9],[183,322,8],[203,322,6]];
+  const btn = bl.map(([x,y,rx],i)=>`<path class="d" d="${roughEllipse(x,y,rx,sm ? 4.6 : 4.6,20+i,.05,.15)}"/>`).join('');
+  TVC[sm] = `<svg viewBox="0 0 320 340" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="${body}" fill="#fff"/>${d.map(p=>`<path class="d" d="${p}"/>`).join('')}
     ${dots}${btn}
-    <text x="160" y="305" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#000" stroke="none">HIRONO</text>
   </svg>`;
-  return TVSVG;
+  return TVC[sm];
 }
+// the screen edge is drawn on top of the picture, so the photo never eats half of the line
+const TVBZ = `<svg class="bz" viewBox="0 0 320 340" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${roughRect(40, 28, 240, 240, 8, 12, .5)}"/></svg>`;
 const TVK = 240 / 320;   // screen width / tv width
 function scr(sp, w){
   const k = w / 400;
   return `<div class="scr ${S.inkView ? 'inkfx' : ''}" style="width:${w}px;height:${w}px"><div class="px" style="transform:scale(${k})">${contentHTML(sp)}</div></div>`;
 }
 function tv(sp, W){
-  return `<div class="tv" style="width:${W}px;height:${W * 340 / 320}px">${tvSVG()}<div class="tv-scr">${scr(sp, W * TVK)}</div></div>`;
+  return `<div class="tv${W < 130 ? ' sm' : ''}" style="width:${W}px;height:${W * 340 / 320}px">${tvSVG(W < 130)}<div class="tv-scr">${scr(sp, W * TVK)}</div>${TVBZ}</div>`;
 }
 
 /* ---------------- screen content renderers (400x400, square e-ink) ---------------- */
@@ -756,7 +763,7 @@ fileIn.addEventListener('change', async () => {
 function ensureDemo(){
   if (S.devices.length) return;
   S.devices = [
-    { id:'d1', name:'Hirono_Bear', battery:100, online:true, fw:'1.0.3', showing:null, synced:null },
+    { id:'d1', name:'Hirono Bear', battery:100, online:true, fw:'1.0.3', showing:null, synced:null },
     { id:'d2', name:T('奶奶家的', 'Grandma\'s'), battery:15, online:false, fw:'1.0.1', showing:{ type:'cal', style:6, opts:{ style:6, weekStart:1, line:T('记得按时吃药', 'Take your pills') } }, synced:T('昨天', 'yesterday') }
   ];
 }
@@ -803,7 +810,7 @@ SCREENS.pair = {
         <div class="h" style="margin-top:20px">${T('找到了 1 台', 'Found 1 device')}</div>
         <button data-act="pairStage" data-v="conn" data-sk="rect" data-seed="61" data-r="14" style="display:flex;align-items:center;gap:16px;width:100%;padding:16px;text-align:left">
           ${tv(null, 80)}
-          <div style="flex:1"><div style="font-size:17.5px">Hirono Keepsake</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
+          <div style="flex:1"><div style="font-size:17.5px">Hirono Bear</div><div class="note">${T('信号很好', 'Strong signal')}　ID HK-3F2A</div></div>${I.arrowR}
         </button>
         <p class="note" style="margin-top:22px">${T('没找到？确认设备上的红灯在闪，然后', 'Not there? Check the red light on the device is blinking, then')} <button data-act="pairStage" data-v="scan" style="text-decoration:underline;color:#000">${T('再找一次', 'search again')}</button></p>
       </div>`;
@@ -821,7 +828,7 @@ SCREENS.pair = {
       <div class="scroll has-foot">
         <div style="margin:24px 0 16px">${tv(null, 200)}</div>
         <div class="h">${T('连上了，给它起个名字吧', 'Connected. Give it a name')}</div>
-        <div data-sk="rect" data-r="10" data-seed="81"><input class="field" id="devName" maxlength="16" value="${esc(p.name || 'Hirono_Bear')}"></div>
+        <div data-sk="rect" data-r="10" data-seed="81"><input class="field" id="devName" maxlength="16" value="${esc(p.name || 'Hirono Bear')}"></div>
       </div>
       <div class="foot">${btn(T('完成', 'Done'), 'pairDone')}</div>`;
   },
@@ -834,7 +841,7 @@ SCREENS.pair = {
 };
 ACT.pairStage = a => { const e = top_(); e.params.stage = a.dataset.v; drawFade(e); };
 ACT.pairDone = () => {
-  const name = ($('#devName').value.trim() || 'Hirono_Bear');
+  const name = ($('#devName').value.trim() || 'Hirono Bear');
   S.devices.push({ id:'d' + Date.now(), name, battery:100, online:true, fw:'1.0.3', showing:null, synced:null });
   S.active = S.devices.length - 1;
   const from = top_().params.from, msg = T(`「${esc(name)}」已添加`, `${esc(name)} added`);
@@ -1540,8 +1547,8 @@ document.fonts?.ready.then(() => { refresh(); sketch(document.querySelector('.st
   const FONT_EN = "'UglyDaveRegular', 'Ugly Dave'";
   const FONT_ZH = "'FZMWJW--GB1-0', 'FZMiaoWuS-GB', 'FZMiaoWu'";
   const CJK = /[⺀-鿿豈-﫿︰-﹏＀-￯　-〿‘-‟…·]/;
-  const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const f = v => +(+v).toFixed(2);
+  const xe = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const f = v => { const n = +(+v).toFixed(2); return isFinite(n) ? n : 0; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const col = c => {
     const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null;
@@ -1610,40 +1617,44 @@ document.fonts?.ready.then(() => { refresh(); sketch(document.querySelector('.st
   }
   const SKIP_ATTR = /^(class|style|vector-effect|fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|opacity|href|xlink:href|data-.*|aria-.*|role)$/;
   function svgNode(n, sc){
-    const tag = n.tagName.toLowerCase();
-    if (/^(title|desc|style|script|animate.*)$/.test(tag)) return '';
-    if (tag === 'defs') return n.outerHTML;
+    const tag = n.tagName.toLowerCase(), out = n.tagName;
+    if (/^(title|desc|style|script|defs|use|foreignobject|animate.*|set|mask|filter|clippath|lineargradient|radialgradient|pattern|symbol|marker)$/.test(tag)) return '';
     const cs = getComputedStyle(n);
     if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return '';
-    let a = '';
-    for (const at of n.attributes) if (!SKIP_ATTR.test(at.name)) a += ` ${at.name}="${xe(at.value)}"`;
-    if (tag !== 'g' && tag !== 'svg'){
+    const A = {};   // one value per attribute name — XML forbids duplicates
+    for (const at of n.attributes){ const k = at.name; if (SKIP_ATTR.test(k) || /:/.test(k) || /^(font-|text-anchor|letter-spacing|id$)/.test(k)) continue; A[k] = at.value; }
+    if (tag !== 'g' && tag !== 'svg' && tag !== 'a'){
       const fl = cs.fill.startsWith('url') ? null : col(cs.fill), st = col(cs.stroke);
-      a += paint('fill', fl) + paint('stroke', st);
+      A.fill = fl ? fl.hex : 'none'; if (fl && fl.a < 1) A['fill-opacity'] = f(fl.a);
+      A.stroke = st ? st.hex : 'none'; if (st && st.a < 1) A['stroke-opacity'] = f(st.a);
       if (st){
         let sw = parseFloat(cs.strokeWidth) || 1;
         if (cs.vectorEffect === 'non-scaling-stroke') sw /= sc;
-        a += ` stroke-width="${f(sw)}" stroke-linecap="${cs.strokeLinecap}" stroke-linejoin="${cs.strokeLinejoin}"`;
+        A['stroke-width'] = f(sw); A['stroke-linecap'] = cs.strokeLinecap; A['stroke-linejoin'] = cs.strokeLinejoin;
       }
     }
-    if (+cs.opacity < 1) a += ` opacity="${f(cs.opacity)}"`;
+    if (+cs.opacity < 1) A.opacity = f(cs.opacity);
+    const attrs = () => Object.entries(A).map(([k, v]) => ` ${k}="${xe(v)}"`).join('');
     if (tag === 'image'){
-      const h = n.getAttribute('href') || n.getAttribute('xlink:href');
-      return `<image${a} xlink:href="${xe(IMG.get(h) || h)}"/>`;
+      const h = n.getAttribute('href') || n.getAttribute('xlink:href'); if (!h) return '';
+      return `<image${attrs()} xlink:href="${xe(IMG.get(h) || h)}"/>`;
     }
     if (tag === 'text' || tag === 'tspan'){
       const own = !/Ugly Dave|FZMiaoWu/.test(cs.fontFamily);
       let body = '';
       for (const c of n.childNodes) body += c.nodeType === 3 ? (own ? xe(c.nodeValue) : tspans(c.nodeValue)) : c.nodeType === 1 ? svgNode(c, sc) : '';
-      if (own) a += ` font-family="${xe(cs.fontFamily.replace(/"/g, "'"))}" font-weight="${cs.fontWeight}"${parseFloat(cs.letterSpacing) ? ` letter-spacing="${f(parseFloat(cs.letterSpacing))}"` : ''}`;
-      return `<${tag}${a} font-size="${f(parseFloat(cs.fontSize))}" text-anchor="${cs.textAnchor}">${body}</${tag}>`;
+      if (own){ A['font-family'] = cs.fontFamily.replace(/"/g, "'"); A['font-weight'] = cs.fontWeight; const ls = parseFloat(cs.letterSpacing); if (ls) A['letter-spacing'] = f(ls); }
+      A['font-size'] = f(parseFloat(cs.fontSize)); A['text-anchor'] = cs.textAnchor;
+      return `<${tag}${attrs()}>${body}</${tag}>`;
     }
     if (tag === 'g' || tag === 'svg' || tag === 'a'){
       let body = '';
       for (const c of n.children) body += svgNode(c, sc);
-      return body ? `<g${tag === 'svg' ? '' : a}>${body}</g>` : '';
+      if (tag === 'svg') return body;
+      return body ? `<g${A.transform ? ` transform="${xe(A.transform)}"` : ''}${A.opacity ? ` opacity="${A.opacity}"` : ''}>${body}</g>` : '';
     }
-    return `<${tag}${a}/>`;
+    if (!/^(path|rect|circle|ellipse|line|polyline|polygon)$/.test(tag)) return '';
+    return `<${out}${attrs()}/>`;
   }
 
   /* ---------- text: one <text> per rendered line, positioned like the browser ---------- */
@@ -1792,6 +1803,8 @@ document.fonts?.ready.then(() => { refresh(); sketch(document.querySelector('.st
     const label = b.textContent; b.disabled = true;
     try {
       const svg = await buildDesignSVG((i, n) => { b.textContent = `正在导出 ${i}/${n}…`; });
+      const bad = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror');
+      if (bad) throw new Error(bad.textContent.slice(0, 120));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
       a.download = `Hirono-Keepsake-设计稿-${LANG === 'en' ? 'EN' : 'CN'}.svg`;
